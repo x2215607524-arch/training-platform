@@ -17,6 +17,11 @@ export const STATUS_STYLE: Record<NodeStatus, { dot: string; badge: string }> = 
 };
 
 export function portsOf(device: Device): string[] {
+  if (device.kind !== 'vm') return [];
+  // Template identity is kept in image, so renaming a node cannot change its ports.
+  const template = (device.image || '').replace(/\s/g, '').toLowerCase();
+  const fixedCount = device.kind === 'vm' ? /^windows2$/.test(template) ? 8 : /^windows1$/.test(template) ? 4 : /^(ubuntu|gpu)/.test(template) ? 6 : undefined : undefined;
+  if (fixedCount !== undefined) return Array.from({ length: fixedCount }, (_, index) => `eth${index}`);
   return device.ports || Array.from({ length: device.kind === 'vm' ? 4 : device.kind === 'switch' ? 8 : device.kind === 'bridge' ? 1 : 0 }, (_, index) => `eth${index}`);
 }
 export function freePorts(topology: Topology, id: string): string[] {
@@ -25,16 +30,31 @@ export function freePorts(topology: Topology, id: string): string[] {
   const used = new Set(topology.links.flatMap(link => [link.from === id ? link.fromPort : undefined, link.to === id ? link.toPort : undefined]));
   return portsOf(device).filter(port => !used.has(port));
 }
+export function canDeleteNode(device: Device): boolean {
+  return ['未初始化', '关机', '启动异常', '正在运行'].includes(device.status);
+}
+export function canConnectNode(device: Device): boolean {
+  return device.status === '关机' || device.status === '正在运行';
+}
+function appendConnection(topology: Topology, link: Link, checkStatus: boolean): Topology {
+  const from = topology.devices.find(node => node.id === link.from);
+  const to = topology.devices.find(node => node.id === link.to);
+  if (!from || !to || from.id === to.id || !['vm', 'switch', 'bridge'].includes(from.kind) || !['vm', 'switch', 'bridge'].includes(to.kind)) return topology;
+  if (checkStatus && (!canConnectNode(from) || !canConnectNode(to))) return topology;
+  if (from.kind === 'switch' && to.kind === 'bridge' || from.kind === 'bridge' && to.kind === 'switch') return topology;
+  if (from.kind === 'vm' && !freePorts(topology, from.id).includes(link.fromPort || '') || to.kind === 'vm' && !freePorts(topology, to.id).includes(link.toPort || '')) return topology;
+  if (from.kind !== 'vm' && to.kind !== 'vm' && topology.links.some(item => item.from === from.id && item.to === to.id || item.to === from.id && item.from === to.id)) return topology;
+  return { ...topology, links: [...topology.links, { ...link, fromPort: from.kind === 'vm' ? link.fromPort : undefined, toPort: to.kind === 'vm' ? link.toPort : undefined }] };
+}
 export function connectPorts(topology: Topology, link: Link): Topology {
-  if (link.from === link.to || !link.fromPort || !link.toPort || !freePorts(topology, link.from).includes(link.fromPort) || !freePorts(topology, link.to).includes(link.toPort)) return topology;
-  return { ...topology, links: [...topology.links, link] };
+  return appendConnection(topology, link, true);
 }
 export function assignLegacyPorts(topology: Topology): Topology {
   let result = { ...topology, links: [] as Link[] };
   for (const link of topology.links) {
     const fromPort = link.fromPort || freePorts(result, link.from)[0];
     const toPort = link.toPort || freePorts(result, link.to)[0];
-    result = connectPorts(result, { ...link, fromPort, toPort });
+    result = appendConnection(result, { ...link, fromPort, toPort }, false);
   }
   return result;
 }

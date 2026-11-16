@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Monitor, Maximize2, RefreshCw, Layers, X, CheckSquare, Info, KeyRound, Power, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Monitor, Maximize2, Minimize2, RefreshCw, Layers, X, CheckSquare, Info, KeyRound, Power, Eye, EyeOff } from 'lucide-react';
 import ProjectWorkspaceChecks from './ProjectWorkspaceChecks';
 
 export interface ProjectVirtualMachine {
@@ -7,9 +7,28 @@ export interface ProjectVirtualMachine {
   username?: string; password?: string; demoCredentials?: boolean;
 }
 
-export default function ProjectVMWorkspace({ title, machines, canEdit, onBack }: {
-  title: string; machines: ProjectVirtualMachine[]; canEdit: boolean; onBack: () => void;
+export default function ProjectVMWorkspace({ title, machines, canEdit, onBack, embedded = false }: {
+  title: string; machines: ProjectVirtualMachine[]; canEdit: boolean; onBack: () => void; embedded?: boolean;
 }) {
+  const [showAll, setShowAll] = useState(true);
+  const [splitRatio, setSplitRatio] = useState(50);
+  const splitArea = useRef<HTMLDivElement>(null);
+  const splitPointer = useRef<number | null>(null);
+  const [leftId, setLeftId] = useState(machines[0]?.id || '');
+  const [rightId, setRightId] = useState(machines[1]?.id || '');
+  const leftMachine = machines.find(item => item.id === leftId) || machines[0];
+  const rightMachine = machines.find(item => item.id === rightId) || machines[1];
+  const cycleMachine = (id: string, step: number, side: 'left' | 'right') => {
+    const index = machines.findIndex(item => item.id === id);
+    const next = machines[(index + step + machines.length) % machines.length];
+    if (next) (side === 'left' ? setLeftId : setRightId)(next.id);
+  };
+  const [fullscreenId, setFullscreenId] = useState<string | null>(null);
+  useEffect(() => {
+    const update = () => setFullscreenId(document.fullscreenElement?.getAttribute('data-vnc-machine') || null);
+    document.addEventListener('fullscreenchange', update);
+    return () => document.removeEventListener('fullscreenchange', update);
+  }, []);
   const [activeId, setActiveId] = useState(machines[0]?.id || '');
   const machine = machines.find(item => item.id === activeId) || machines[0];
   const { image, resourcePool } = machine || {};
@@ -39,18 +58,33 @@ export default function ProjectVMWorkspace({ title, machines, canEdit, onBack }:
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  return <div className="fixed inset-0 z-50 bg-white flex flex-col text-[13px]">
-    <header className="min-h-12 border-b border-neutral-200 bg-[#fafafa] px-4 py-2 flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-4 min-w-0"><button onClick={onBack} className="flex items-center gap-1 text-neutral-600 hover:text-[#fa541c] cursor-pointer shrink-0"><ArrowLeft size={17} />返回</button><span className="h-4 w-px bg-neutral-200" /><h1 title={title} className="font-semibold truncate max-w-[50vw]">{title}</h1><span className="text-purple-600 bg-purple-50 border border-purple-200 rounded px-2 py-0.5 shrink-0">虚机</span></div>
+  return <div className={`${embedded ? 'absolute inset-0' : 'fixed inset-0 z-50'} bg-white flex flex-col text-[13px]`}>
+    {!embedded && <header className="min-h-12 border-b border-neutral-200 bg-[#fafafa] px-4 py-2 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-4 min-w-0"><button onClick={onBack} className="flex items-center gap-1 text-neutral-600 hover:text-[#fa541c] cursor-pointer shrink-0">{embedded ? <X size={17} /> : <ArrowLeft size={17} />}{embedded ? '关闭控制台' : '返回'}</button><span className="h-4 w-px bg-neutral-200" /><h1 title={title} className="font-semibold truncate max-w-[50vw]">{title}</h1><span className="text-purple-600 bg-purple-50 border border-purple-200 rounded px-2 py-0.5 shrink-0">虚机</span></div>
       <button disabled={!canEdit} onClick={() => { setImageName(''); setError(''); setShowUpdate(true); }} className="flex items-center gap-1.5 bg-[#fa541c] hover:bg-[#e84a15] text-white px-3 py-2 rounded cursor-pointer disabled:bg-[#ffbb96] disabled:cursor-not-allowed"><Layers size={15} />更新项目镜像</button>
-    </header>
+    </header>}
     {notice && <div role="status" className="bg-orange-50 text-orange-700 px-4 py-2 flex items-center justify-between gap-3">{notice}<button aria-label="关闭提示" onClick={() => setNotice('')} className="cursor-pointer"><X size={15} /></button></div>}
     <div className="flex flex-1 min-h-0">
-      <nav className="w-16 shrink-0 bg-[#fafafa] border-r border-neutral-200 py-4 flex flex-col gap-6">
+      {!embedded && <nav className="w-16 shrink-0 bg-[#fafafa] border-r border-neutral-200 py-4 flex flex-col gap-6">
         <button onClick={() => setShowChecks(false)} className={`flex flex-col items-center gap-1 cursor-pointer ${!showChecks ? 'text-[#fa541c]' : 'text-neutral-500'}`}><Monitor size={20} /><span className="text-[10px]">虚机桌面</span></button>
         <button onClick={() => setShowChecks(!showChecks)} className={`flex flex-col items-center gap-1 cursor-pointer ${showChecks ? 'text-[#fa541c]' : 'text-neutral-500'}`}><CheckSquare size={20} /><span className="text-[10px]">检查项</span></button>
-      </nav>
-      <aside hidden={!showChecks} className="w-72 border-r border-neutral-200 overflow-y-auto shrink-0"><ProjectWorkspaceChecks /></aside>
+      </nav>}
+      <aside hidden={embedded || !showChecks} className="w-72 border-r border-neutral-200 overflow-y-auto shrink-0"><ProjectWorkspaceChecks /></aside>
+      {embedded ? <main className="flex-1 min-w-0 min-h-0 flex flex-col bg-neutral-100">
+        <div role="tablist" aria-label="控制台虚机切换" className="flex shrink-0 overflow-x-auto bg-white border-b border-neutral-200 px-2 gap-1">
+          {machines.length > 1 && <button role="tab" aria-selected={showAll} className={`px-3 py-2.5 whitespace-nowrap border-b-2 cursor-pointer ${showAll ? 'border-[#fa541c] text-[#fa541c]' : 'border-transparent text-neutral-500'}`} onClick={() => { setShowAll(true); }}>全部虚机（{machines.length}）</button>}
+          {machines.map(item => <button key={item.id} role="tab" aria-selected={!showAll && machine?.id === item.id} className={`px-3 py-2.5 whitespace-nowrap border-b-2 cursor-pointer ${!showAll && machine?.id === item.id ? 'border-[#fa541c] text-[#fa541c]' : 'border-transparent text-neutral-500'}`} onClick={() => { setActiveId(item.id); setShowAll(false); }}>{machineLabel(item)}</button>)}
+        </div>
+        <div ref={splitArea} className="flex-1 min-h-0 overflow-auto p-2 grid" style={{ gridTemplateColumns: showAll && machines.length > 1 ? `minmax(0, ${splitRatio}fr) 12px minmax(0, ${100 - splitRatio}fr)` : '1fr', alignContent: 'stretch' }}>
+          {(showAll ? [{ side: 'left' as const, item: leftMachine }, ...(machines.length > 1 ? [{ side: 'right' as const, item: rightMachine }] : [])] : [{ side: 'single' as const, item: machine }]).filter(panel => panel.item).map(({ side, item }) => <section key={side} data-vnc-machine={side} style={{ gridColumn: showAll && machines.length > 1 && side === 'right' ? 3 : 1, gridRow: 1 }} className="min-w-0 min-h-[240px] rounded border border-neutral-200 overflow-hidden bg-[#20242c] flex flex-col">
+            {showAll && machines.length > 1 && <div className="bg-neutral-50 border-b border-neutral-200 px-2 py-2 flex items-center gap-2 text-xs"><select aria-label={`${side === 'left' ? '左栏' : '右栏'}选择虚机`} value={item.id} onChange={event => (side === 'left' ? setLeftId : setRightId)(event.target.value)} className="flex-1 min-w-0 border border-neutral-200 rounded bg-white p-1.5">{machines.map(vm => <option key={vm.id} value={vm.id}>{machineLabel(vm)}</option>)}</select><button aria-label={`${side === 'left' ? '左栏' : '右栏'}上一台虚机`} title="上一台" className="px-2 py-1.5 border border-neutral-200 rounded cursor-pointer hover:text-[#fa541c]" onClick={() => cycleMachine(item.id, -1, side === 'left' ? 'left' : 'right')}>‹</button><button aria-label={`${side === 'left' ? '左栏' : '右栏'}下一台虚机`} title="下一台" className="px-2 py-1.5 border border-neutral-200 rounded cursor-pointer hover:text-[#fa541c]" onClick={() => cycleMachine(item.id, 1, side === 'left' ? 'left' : 'right')}>›</button></div>}
+            <header className="bg-white px-3 py-2 flex flex-wrap justify-between items-center gap-2 text-xs"><span className="font-medium truncate" title={machineLabel(item)}>{machineLabel(item)} · VNC</span><div className="flex gap-3 text-neutral-500"><button title="登录账号密码" aria-label={`${machineLabel(item)}登录账号密码`} className="cursor-pointer hover:text-[#fa541c]" onClick={() => { setPasswordVisible(false); setCredentialsId(item.id); }}><KeyRound size={14} /></button><button title="重新连接" aria-label={`${machineLabel(item)}重新连接`} disabled={!!busy[item.id]} className="cursor-pointer hover:text-[#fa541c] disabled:text-[#ffbb96]" onClick={() => runOperation(item, '重新连接')}><RefreshCw size={14} className={busy[item.id] === '连接中' ? 'animate-spin' : ''} /></button><button title="重启" aria-label={`${machineLabel(item)}重启`} disabled={!canEdit || !!busy[item.id]} className="cursor-pointer hover:text-[#fa541c] disabled:text-[#ffbb96]" onClick={() => setRestartId(item.id)}><Power size={14} /></button><button title={fullscreenId === side ? '恢复小屏' : '全屏'} aria-label={`${machineLabel(item)}${fullscreenId === side ? '恢复小屏' : '全屏'}`} className="flex items-center gap-1 cursor-pointer hover:text-[#fa541c]" onClick={async event => { const panel = event.currentTarget.closest('section'); try { if (document.fullscreenElement === panel) await document.exitFullscreen(); else await panel?.requestFullscreen(); } catch { setNotice('浏览器暂不支持切换全屏显示。'); } }}>{fullscreenId === side ? <><Minimize2 size={14} /><span>恢复小屏</span></> : <Maximize2 size={14} />}</button></div></header>
+            <div key={`${item.id}-${connections[item.id] || 0}`} className="flex-1 flex items-center justify-center text-center p-5"><div><p className="font-medium text-neutral-200">{busy[item.id] || '等待连接虚机桌面'}</p><p className="text-xs text-neutral-400 mt-3">{machineLabel(item)}</p><p className="text-xs text-neutral-500 mt-3">noVNC 演示，尚未接入虚机控制台服务</p></div></div>
+          </section>)}
+          {showAll && machines.length > 1 && <div role="separator" aria-label="调整虚机分栏宽度" aria-orientation="vertical" aria-valuemin={20} aria-valuemax={80} aria-valuenow={Math.round(splitRatio)} tabIndex={0} title="左右拖动调整宽度，双击恢复均分" style={{ gridColumn: 2, gridRow: 1, touchAction: 'none' }} className="group flex items-center justify-center cursor-col-resize select-none outline-none hover:bg-orange-100 focus:bg-orange-100 rounded" onDoubleClick={() => setSplitRatio(50)} onKeyDown={event => { if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); setSplitRatio(value => Math.max(20, Math.min(80, value + (event.key === 'ArrowLeft' ? -2 : 2)))); } }} onPointerDown={event => { if (event.button !== 0) return; event.preventDefault(); event.stopPropagation(); splitPointer.current = event.pointerId; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={event => { if (splitPointer.current !== event.pointerId) return; const rect = splitArea.current?.getBoundingClientRect(); if (rect) setSplitRatio(Math.max(20, Math.min(80, (event.clientX - rect.left - 14) / Math.max(1, rect.width - 28) * 100))); }} onPointerUp={event => { splitPointer.current = null; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }} onPointerCancel={() => { splitPointer.current = null; }} onLostPointerCapture={() => { splitPointer.current = null; }}><span className="w-1 h-10 rounded bg-neutral-300 group-hover:bg-[#fa541c] group-focus:bg-[#fa541c]" /></div>}
+          {!machines.length && <p className="text-neutral-400 text-center p-10">暂无可用虚机</p>}
+        </div>
+      </main> :
       <main className="flex-1 min-w-0 flex flex-col bg-[#f5f6f8]">
         <div role="tablist" aria-label="项目虚机" className="flex overflow-x-auto shrink-0 gap-1 px-4 pt-2 bg-[#fafafa] border-b border-neutral-200">
           {machines.map(item => <button key={item.id} role="tab" aria-selected={machine?.id === item.id} onClick={() => { setActiveId(item.id); setShowUpdate(false); }} className={`flex items-center gap-2 px-4 py-3 border-b-2 whitespace-nowrap cursor-pointer ${machine?.id === item.id ? 'border-[#fa541c] text-[#fa541c] bg-white font-medium' : 'border-transparent text-neutral-500 hover:bg-white'}`}><Monitor size={15} />{machineLabel(item)}{busy[item.id] && <span className="text-xs">{busy[item.id]}</span>}</button>)}
@@ -68,7 +102,7 @@ export default function ProjectVMWorkspace({ title, machines, canEdit, onBack }:
           <div className="max-w-md"><Monitor size={52} className="mx-auto text-neutral-500 mb-5" /><h2 className="text-lg font-medium text-white">{busy[activeId] || '等待连接虚机桌面'}</h2><p className="text-neutral-300 mt-3">{machine && machineLabel(machine)}</p><p className="text-neutral-400 mt-3 leading-6">当前为 noVNC 页面演示，尚未接入虚机控制台服务。</p><p className="text-neutral-500 mt-2 text-xs">接入后可在此操作虚机，完成在线出题和环境配置。</p></div>
         </div>
         <footer className="bg-white border-t border-neutral-200 px-4 py-2 text-xs text-neutral-500 flex flex-wrap gap-x-6 gap-y-1"><span>资源池：{resourcePool || '--'}</span><span className="break-all">当前镜像：{image || '--'}</span><span>控制台：noVNC</span></footer>
-      </main>
+      </main>}
     </div>
     {credentialsMachine && <div className="fixed inset-0 z-[100] bg-black/45 flex items-center justify-center p-4" onClick={() => setCredentialsId(null)}>
       <section role="dialog" aria-modal="true" aria-labelledby="vm-login-title" className="w-full max-w-[460px] bg-white rounded-lg shadow-xl" onClick={event => event.stopPropagation()}>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction, type MouseEvent, type PointerEvent } from 'react';
 import { Box, Cable, CircleDashed, Clock3, Hand, LoaderCircle, MousePointer2, Power, Server, Trash2, TriangleAlert, Play, Type, Globe, Grip, ZoomIn, ZoomOut } from 'lucide-react';
-import { connectPorts, freePorts, portsOf, STATUS_STYLE, type Device, type Kind, type Topology } from '@/lib/topologyData';
+import { canConnectNode, connectPorts, freePorts, portsOf, STATUS_STYLE, type Device, type Kind, type Topology } from '@/lib/topologyData';
 import { boundsOf, snappedMovement, WORLD, zoomAtPoint, type Guide, type Position } from '@/lib/topologyGeometry';
 
 type Camera = { x: number; y: number; zoom: number };
@@ -13,7 +13,8 @@ const statusIcons = { 未初始化: CircleDashed, 关机: Power, 启动异常: T
 const size = (node: Device) => ({ width: node.kind === 'rectangle' ? 128 : 112, height: 92 });
 const editableTarget = (target: EventTarget | null) => target instanceof Element && !!target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="alertdialog"]');
 
-export default function TopologyCanvas({ topology, setTopology, selected, choose, canEdit, mode, setMode, source, setSource, showPorts, setShowPorts, add, menu }: {
+export default function TopologyCanvas({ topology, setTopology, selected, choose, canEdit, mode, setMode, source, setSource, showPorts, setShowPorts, add, menu, command }: {
+  command?: { id: number; name: string };
   topology: Topology; setTopology: Dispatch<SetStateAction<Topology>>; selected: string[]; choose: (ids: string[]) => void; canEdit: boolean;
   mode: 'select' | 'connect'; setMode: (mode: 'select' | 'connect') => void; source: string | null; setSource: (id: string | null) => void;
   showPorts: boolean; setShowPorts: (show: boolean) => void;
@@ -33,6 +34,8 @@ export default function TopologyCanvas({ topology, setTopology, selected, choose
   const [pendingConnection, setPendingConnection] = useState<{ from: string; to: string } | null>(null);
   const [fromPort, setFromPort] = useState('');
   const [toPort, setToPort] = useState('');
+  const [linkMenu, setLinkMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  useEffect(() => { const close = () => setLinkMenu(null); window.addEventListener('pointerdown', close); window.addEventListener('keydown', close); return () => { window.removeEventListener('pointerdown', close); window.removeEventListener('keydown', close); }; }, []);
   const [connectionError, setConnectionError] = useState('');
   const connectionFrom = topology.devices.find(item => item.id === pendingConnection?.from);
   const connectionTo = topology.devices.find(item => item.id === pendingConnection?.to);
@@ -46,6 +49,12 @@ export default function TopologyCanvas({ topology, setTopology, selected, choose
     const rect = viewport.current!.getBoundingClientRect();
     updateCamera(zoomAtPoint(cameraRef.current, rect.width / 2, rect.height / 2, value));
   };
+  useEffect(() => {
+    if (!command) return;
+    if (command.name === '放大') zoom(cameraRef.current.zoom + .1);
+    if (command.name === '缩小') zoom(cameraRef.current.zoom - .1);
+    if (command.name === '刷新') { updateCamera({ x: 30, y: 10, zoom: 1 }); setGuides([]); setPendingConnection(null); setConnectionError(''); }
+  }, [command]);
   useEffect(() => {
     const element = viewport.current!;
     const wheel = (event: WheelEvent) => {
@@ -77,8 +86,13 @@ export default function TopologyCanvas({ topology, setTopology, selected, choose
     event.stopPropagation(); event.preventDefault();
     if (mode === 'connect') {
       if (!canEdit || !['vm', 'switch', 'bridge'].includes(node.kind)) return;
-      if (!source) { if (!freePorts(topology, node.id).length) { setConnectionError('该节点的端口已全部占用。'); return; } setConnectionError(''); setSource(node.id); }
+      if (!canConnectNode(node)) { setConnectionError(`“${node.name}”当前为${node.status}，仅关机或正在运行的节点支持连线。`); return; }
+      if (!source) { if (node.kind === 'vm' && !freePorts(topology, node.id).length) { setConnectionError('该节点的端口已全部占用。'); return; } setConnectionError(''); setSource(node.id); }
       else if (source !== node.id) {
+        const startNode = topology.devices.find(item => item.id === source);
+        if (!startNode || !canConnectNode(startNode)) { setConnectionError('起始节点状态已变化，仅关机或正在运行的节点支持连线。'); setSource(null); return; }
+        if (startNode?.kind === 'switch' && node.kind === 'bridge' || startNode?.kind === 'bridge' && node.kind === 'switch') { setConnectionError('物理网桥与简单交换机不能互连。'); setSource(null); return; }
+        if (startNode?.kind !== 'vm' && node.kind !== 'vm') { setTopology(previous => connectPorts(previous, { id: crypto.randomUUID(), from: source, to: node.id })); setSource(null); setConnectionError(''); return; }
         setPendingConnection({ from: source, to: node.id });
         setFromPort(freePorts(topology, source)[0] || ''); setToPort(freePorts(topology, node.id)[0] || ''); setConnectionError(''); setSource(null);
       }
@@ -141,13 +155,18 @@ export default function TopologyCanvas({ topology, setTopology, selected, choose
             const from = topology.devices.find(item => item.id === link.from); const to = topology.devices.find(item => item.id === link.to);
             if (!from || !to) return null;
             const siblings = topology.links.filter(item => item.from === link.from && item.to === link.to || item.from === link.to && item.to === link.from);
-            const offset = (siblings.indexOf(link) - (siblings.length - 1) / 2) * 44;
+            const offset = (siblings.indexOf(link) - (siblings.length - 1) / 2) * (showPorts ? 72 : 44);
             const direction = link.from < link.to ? 1 : -1;
             const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
             const cx = (from.x + to.x) / 2 - (to.y - from.y) / length * offset * direction;
             const cy = (from.y + to.y) / 2 + (to.x - from.x) / length * offset * direction;
             const path = `M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`;
-            return <g key={link.id}><path d={path} fill="none" stroke="#6da8e8" strokeWidth="2" /><path d={path} fill="none" stroke="transparent" strokeWidth="12" className="pointer-events-auto cursor-pointer" onDoubleClick={event => { event.stopPropagation(); if (canEdit) setTopology(previous => ({ ...previous, links: previous.links.filter(item => item.id !== link.id) })); }}><title>{`${from.name}:${link.fromPort} ↔ ${to.name}:${link.toPort}（双击删除）`}</title></path>{showPorts && <text x={(from.x + 2 * cx + to.x) / 4} y={(from.y + 2 * cy + to.y) / 4 - 6} textAnchor="middle" fontSize="11" fill="#475569" stroke="white" strokeWidth="3" paintOrder="stroke">{link.fromPort} ↔ {link.toPort}</text>}</g>;
+            return <g key={link.id}><path d={path} fill="none" stroke="#6da8e8" strokeWidth="2" /><path d={path} fill="none" stroke="transparent" strokeWidth="12" className="pointer-events-auto cursor-pointer" onPointerDown={event => { event.stopPropagation(); }} onContextMenu={event => { event.preventDefault(); event.stopPropagation(); setLinkMenu({ id: link.id, x: Math.max(0, Math.min(event.clientX, window.innerWidth - 150)), y: Math.max(0, Math.min(event.clientY, window.innerHeight - 50)) }); }} onDoubleClick={event => { event.stopPropagation(); if (canEdit) setTopology(previous => ({ ...previous, links: previous.links.filter(item => item.id !== link.id) })); }}><title>{`${from.name}:${link.fromPort} ↔ ${to.name}:${link.toPort}（右击或双击删除）`}</title></path>{showPorts && (from.kind !== 'vm' || to.kind !== 'vm' ? [{ label: from.kind === 'vm' ? link.fromPort || '--' : link.toPort || '--', t: .5 }].filter(() => from.kind === 'vm' || to.kind === 'vm') : length > 280 ? [{ label: link.fromPort || '--', t: .3 }, { label: link.toPort || '--', t: .7 }] : [{ label: `${link.fromPort || '--'} ↔ ${link.toPort || '--'}`, t: .5 }]).map(({ label, t }) => {
+              const x = (1 - t) ** 2 * from.x + 2 * (1 - t) * t * cx + t ** 2 * to.x;
+              const y = (1 - t) ** 2 * from.y + 2 * (1 - t) * t * cy + t ** 2 * to.y;
+              const width = label.length * 5.5 + 8;
+              return <g key={t} transform={`translate(${x}, ${y})`}><rect x={-width / 2} y={-7} width={width} height={14} rx="2" fill="white" fillOpacity=".95" stroke="#cbd5e1" strokeWidth=".75" /><text textAnchor="middle" dominantBaseline="central" fontSize="9" fontFamily="monospace" fill="#64748b">{label}</text></g>;
+            })}</g>;
           })}
           {guides.map((guide, index) => <line key={index} data-testid="snap-guide" {...guide} stroke="#fa541c" strokeWidth={1 / camera.zoom} strokeDasharray="5 4" />)}
         </svg>
@@ -164,12 +183,13 @@ export default function TopologyCanvas({ topology, setTopology, selected, choose
       </div>
       <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-[11px] text-neutral-500 bg-white/95 border border-neutral-200 rounded px-2 py-1.5 pointer-events-none"><Hand size={12} />空格 + 左键平移 · Ctrl + 滚轮缩放 · 拖拽框选 · Shift 多选</div>
     </div>
+    {linkMenu && <div style={{ left: linkMenu.x, top: linkMenu.y }} className="fixed z-[80] bg-white border border-neutral-200 shadow-xl rounded p-1 text-xs" onPointerDown={event => event.stopPropagation()}><button disabled={!canEdit} className="px-4 py-2 rounded cursor-pointer hover:bg-orange-50 text-[#fa541c] disabled:text-[#ffbb96] disabled:cursor-not-allowed" onClick={() => { if (!canEdit) return; setTopology(previous => ({ ...previous, links: previous.links.filter(link => link.id !== linkMenu.id) })); setLinkMenu(null); }}>删除连线</button></div>}
     {pendingConnection && connectionFrom && connectionTo && <div className="fixed inset-0 z-[100] bg-black/45 flex items-center justify-center p-4" onPointerDown={event => event.stopPropagation()} onClick={() => setPendingConnection(null)}>
       <section role="dialog" aria-modal="true" aria-labelledby="node-port-connection-title" className="bg-white rounded-lg shadow-xl w-full max-w-[520px]" onClick={event => event.stopPropagation()}>
         <h2 id="node-port-connection-title" className="px-6 py-4 font-semibold text-base border-b border-neutral-100">选择连线端口</h2>
-        <form onSubmit={event => { event.preventDefault(); if (!canEdit) return; if (!freePorts(topology, connectionFrom.id).includes(fromPort) || !freePorts(topology, connectionTo.id).includes(toPort)) { setConnectionError('端口已被占用或不可用，请重新选择。'); return; } setTopology(previous => connectPorts(previous, { id: crypto.randomUUID(), from: connectionFrom.id, to: connectionTo.id, fromPort, toPort })); setPendingConnection(null); setConnectionError(''); }}>
-          <div className="p-6 space-y-5">{[{ device: connectionFrom, value: fromPort, change: setFromPort, label: '起点端口' }, { device: connectionTo, value: toPort, change: setToPort, label: '终点端口' }].map(({ device, value, change, label }) => <label key={device.id} className="block"><span className="block mb-2 text-xs text-neutral-500">{label} · {device.name}（可用 {freePorts(topology, device.id).length}/{portsOf(device).length}）</span><select required value={value} onChange={event => change(event.target.value)} className="w-full border border-neutral-200 rounded p-2 bg-white"><option value="" disabled>请选择端口</option>{portsOf(device).map(port => <option key={port} value={port} disabled={!freePorts(topology, device.id).includes(port)}>{port}{!freePorts(topology, device.id).includes(port) ? '（已占用）' : ''}</option>)}</select></label>)}<p className="text-xs text-neutral-400">每个端口仅能连接一条线路，同一对节点可通过不同端口建立多条连线。</p>{connectionError && <p role="alert" className="text-red-500 text-xs">{connectionError}</p>}</div>
-          <footer className="flex justify-end gap-3 border-t border-neutral-100 px-6 py-4"><button type="button" className={button} onClick={() => setPendingConnection(null)}>取消</button><button type="submit" disabled={!canEdit || !fromPort || !toPort} className="bg-[#fa541c] text-white rounded px-4 py-2 cursor-pointer disabled:bg-[#ffbb96] disabled:cursor-not-allowed">确认连线</button></footer>
+        <form onSubmit={event => { event.preventDefault(); if (!canEdit) return; if (!canConnectNode(connectionFrom) || !canConnectNode(connectionTo)) { setConnectionError('节点状态已变化，仅关机或正在运行的节点支持连线。'); return; } if (connectionFrom.kind === 'vm' && !freePorts(topology, connectionFrom.id).includes(fromPort) || connectionTo.kind === 'vm' && !freePorts(topology, connectionTo.id).includes(toPort)) { setConnectionError('端口已被占用或不可用，请重新选择。'); return; } setTopology(previous => connectPorts(previous, { id: crypto.randomUUID(), from: connectionFrom.id, to: connectionTo.id, fromPort, toPort })); setPendingConnection(null); setConnectionError(''); }}>
+          <div className="p-6 space-y-5">{[{ device: connectionFrom, value: fromPort, change: setFromPort, label: '起点端口' }, { device: connectionTo, value: toPort, change: setToPort, label: '终点端口' }].filter(({ device }) => device.kind === 'vm').map(({ device, value, change, label }) => <label key={device.id} className="block"><span className="block mb-2 text-xs text-neutral-500">{label} · {device.name}（可用 {freePorts(topology, device.id).length}/{portsOf(device).length}）</span><select required value={value} onChange={event => change(event.target.value)} className="w-full border border-neutral-200 rounded p-2 bg-white"><option value="" disabled>请选择端口</option>{portsOf(device).map(port => <option key={port} value={port} disabled={!freePorts(topology, device.id).includes(port)}>{port}{!freePorts(topology, device.id).includes(port) ? '（已占用）' : ''}</option>)}</select></label>)}<p className="text-xs text-neutral-400">虚机每个端口仅能连接一条线路；简单交换机和物理网桥无需选择端口，且两者不能互连。</p>{connectionError && <p role="alert" className="text-red-500 text-xs">{connectionError}</p>}</div>
+          <footer className="flex justify-end gap-3 border-t border-neutral-100 px-6 py-4"><button type="button" className={button} onClick={() => setPendingConnection(null)}>取消</button><button type="submit" disabled={!canEdit || connectionFrom.kind === 'vm' && !fromPort || connectionTo.kind === 'vm' && !toPort} className="bg-[#fa541c] text-white rounded px-4 py-2 cursor-pointer disabled:bg-[#ffbb96] disabled:cursor-not-allowed">确认连线</button></footer>
         </form>
       </section>
     </div>}

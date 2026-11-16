@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { snappedMovement, uniqueDeviceName, zoomAtPoint } from './topologyGeometry';
-import { connectPorts, freePorts, initialTopology, NODE_STATUSES, readTopology, type Topology } from './topologyData';
+import { canDeleteNode, connectPorts, freePorts, portsOf, initialTopology, NODE_STATUSES, readTopology, type Topology } from './topologyData';
 
 test('zoom keeps the world point under the cursor fixed and respects limits', () => {
   const before = { x: -100, y: 50, zoom: .8 };
@@ -73,7 +73,7 @@ test('legacy data migration normalizes statuses and repairs duplicate names', ()
 });
 
 test('parallel connections use distinct ports and enforce both endpoint capacities', () => {
-  const devices = initialTopology().devices.slice(0, 2).map((node, index) => ({ ...node, id: String(index), ports: ['eth0', 'eth1'] }));
+  const devices = initialTopology().devices.slice(0, 2).map((node, index) => ({ ...node, id: String(index), status: '关机' as const, image: '', ports: ['eth0', 'eth1'] }));
   let topology: Topology = { devices, links: [] };
   topology = connectPorts(topology, { id: 'one', from: '0', to: '1', fromPort: 'eth0', toPort: 'eth0' });
   assert.equal(connectPorts(topology, { id: 'busy', from: '1', to: '0', fromPort: 'eth1', toPort: 'eth0' }), topology);
@@ -92,4 +92,39 @@ test('saved parallel links retain ports and older links acquire distinct ports',
   const migrated = readTopology(saved)!;
   assert.deepEqual(migrated.links.map(link => link.fromPort), ['eth0', 'eth1']);
   assert.deepEqual(readTopology(JSON.parse(JSON.stringify(migrated)))?.links, migrated.links);
+});
+
+ test('VM template port counts stay fixed even after rename or legacy port edits', () => {
+  const node = initialTopology().devices[0];
+  for (const [image, count] of [['Windows 1', 4], ['Windows 2', 8], ['Ubuntu', 6], ['GPU 节点', 6]] as const) {
+    assert.equal(portsOf({ ...node, image, name: 'renamed', ports: ['eth0'] }).length, count);
+  }
+});
+
+test('network helpers connect without ports, but switch and bridge cannot interconnect', () => {
+  const sample = { ...initialTopology().devices[0], status: '正在运行' as const };
+  const topology: Topology = { devices: [{ ...sample, id: 'vm', image: 'Windows 1' }, { ...sample, id: 'sw', kind: 'switch' }, { ...sample, id: 'br', kind: 'bridge' }], links: [] };
+  const linked = connectPorts(topology, { id: 'one', from: 'vm', to: 'sw', fromPort: 'eth0' });
+  assert.equal(linked.links.length, 1);
+  assert.equal(linked.links[0].toPort, undefined);
+  assert.equal(connectPorts(topology, { id: 'two', from: 'sw', to: 'br' }), topology);
+  assert.equal(connectPorts(topology, { id: 'three', from: 'br', to: 'sw' }), topology);
+  assert.equal(connectPorts(topology, { id: 'four', from: 'br', to: 'vm', toPort: 'eth0' }).links.length, 1);
+  assert.deepEqual(portsOf(topology.devices[1]), []);
+});
+
+test('new connections require both nodes to be off or running, saved links survive status changes', () => {
+  const sample = initialTopology().devices[0];
+  for (const fromStatus of NODE_STATUSES) for (const toStatus of NODE_STATUSES) {
+    const topology: Topology = { devices: [{ ...sample, id: 'a', status: fromStatus }, { ...sample, id: 'b', status: toStatus }], links: [] };
+    const link = { id: 'link', from: 'a', to: 'b', fromPort: 'eth0', toPort: 'eth0' };
+    const allowed = ['关机', '正在运行'].includes(fromStatus) && ['关机', '正在运行'].includes(toStatus);
+    assert.equal(connectPorts(topology, link).links.length, allowed ? 1 : 0);
+    assert.equal(readTopology({ ...topology, links: [link] })?.links.length, 1);
+  }
+});
+
+test('node deletion is limited to four stable states', () => {
+  const node = initialTopology().devices[0];
+  for (const status of NODE_STATUSES) assert.equal(canDeleteNode({ ...node, status }), ['未初始化', '关机', '启动异常', '正在运行'].includes(status));
 });
