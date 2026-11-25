@@ -40,6 +40,8 @@ export default function UserCourses() {
   const resumeCourse = location.state?.resumeCourse;
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
   const [showLearningPathModal, setShowLearningPathModal] = useState(false);
+  const [selectedCourseImage, setSelectedCourseImage] = useState<string | undefined>();
+  const [selectedCourseTitle, setSelectedCourseTitle] = useState<string | undefined>();
   const [showCourseDetail, setShowCourseDetail] = useState(location.state?.showDetail || false);
   const [selectedRole, setSelectedRole] = useState("在校学生");
   
@@ -68,7 +70,8 @@ export default function UserCourses() {
   const [selectedTag, setSelectedTag] = useState("全部");
   const [selectedPrice, setSelectedPrice] = useState("全部");
 
-  const tagsList = ["全部", "机器学习", "算法", "人工智能", "神经网络", "深度学习", "CV", "NLP", "Prompt", "大语言模型", "模型微调", "RAG", "知识科普", "数据处理", "模型训练", "Deepseek", "LLM", "Agent", "向量数据库", "实战解读", "MCP"];
+  const isNetworkScene = sessionStorage.getItem('user-training-scene') === 'network';
+  const tagsList = isNetworkScene ? ["全部", "网络仿真", "交换机", "VLAN", "路由", "网络安全", "故障排查"] : ["全部", "机器学习", "算法", "人工智能", "神经网络", "深度学习", "CV", "NLP", "Prompt", "大语言模型", "模型微调", "RAG", "知识科普", "数据处理", "模型训练", "Deepseek", "LLM", "Agent", "向量数据库", "实战解读", "MCP"];
   const pricesList = ["全部", "免费", "付费"];
 
   const [teacherCourses, setTeacherCourses] = useState<any[]>([]);
@@ -169,7 +172,7 @@ export default function UserCourses() {
     }
   ];
 
-  const courses = [
+  const courses = isNetworkScene ? [{'title': '网络基础与拓扑入门', 'image': 'https://picsum.photos/seed/aicoding/400/225', 'description': '认识网络设备、端口与链路，使用仿真环境搭建基础网络拓扑。', 'tags': ['#网络仿真'], 'chapters': 8, 'students': 0, 'videos': 4, 'docs': 2, 'experiments': 4}, {'title': '交换机配置与 VLAN 实训', 'image': 'https://picsum.photos/seed/langchain/400/225', 'description': '完成交换机端口配置、VLAN 划分与 Trunk 链路验证。', 'tags': ['#网络仿真'], 'chapters': 8, 'students': 0, 'videos': 4, 'docs': 2, 'experiments': 4}, {'title': '静态路由与跨网段通信', 'image': 'https://picsum.photos/seed/quant/400/225', 'description': '配置 IP 地址与静态路由，验证不同网段间的连通性。', 'tags': ['#网络仿真'], 'chapters': 8, 'students': 0, 'videos': 4, 'docs': 2, 'experiments': 4}, {'title': 'OSPF 动态路由实战', 'image': 'https://picsum.photos/seed/agents/400/225', 'description': '学习 OSPF 邻居建立、路由通告与链路切换。', 'tags': ['#网络仿真'], 'chapters': 8, 'students': 0, 'videos': 4, 'docs': 2, 'experiments': 4}, {'title': '网络安全与访问控制', 'image': 'https://picsum.photos/seed/llmprac/400/225', 'description': '配置访问控制策略，验证网络隔离与安全访问。', 'tags': ['#网络仿真'], 'chapters': 8, 'students': 0, 'videos': 4, 'docs': 2, 'experiments': 4}, {'title': '企业园区网络综合实训', 'image': 'https://picsum.photos/seed/cs146s/400/225', 'description': '规划企业园区网络，完成接入、汇聚与核心网络部署。', 'tags': ['#网络仿真'], 'chapters': 8, 'students': 0, 'videos': 4, 'docs': 2, 'experiments': 4}, {'title': '网络故障诊断与排查', 'image': 'https://picsum.photos/seed/scratch/400/225', 'description': '通过连通性测试与设备状态分析定位网络故障。', 'tags': ['#网络仿真'], 'chapters': 8, 'students': 0, 'videos': 4, 'docs': 2, 'experiments': 4}, {'title': '虚拟网桥与网络互联', 'image': 'https://picsum.photos/seed/llmopt/400/225', 'description': '认识虚拟网桥，完成虚拟节点与外部网络互联。', 'tags': ['#网络仿真'], 'chapters': 8, 'students': 0, 'videos': 4, 'docs': 2, 'experiments': 4}] : [
     ...teacherCourses.map((c: any) => ({
       title: c.name,
       image: c.image,
@@ -190,7 +193,8 @@ export default function UserCourses() {
         <CourseDetail
           onBack={() => resumeCourse ? navigate("/user/mylearning", { state: { historyTab: "courses" } }) : setShowCourseDetail(false)}
           onShowLearningPath={() => setShowOnboardingModal(true)}
-          courseTitle={resumeCourse?.name}
+          courseTitle={resumeCourse?.name || selectedCourseTitle}
+          courseImage={selectedCourseImage}
           initialProgress={resumeCourse ? Math.round(resumeCourse.completed / resumeCourse.total * 100) : undefined}
           initialLesson={resumeCourse ? { title: resumeCourse.lastContent, type: "video" } : undefined}
         />
@@ -262,7 +266,7 @@ export default function UserCourses() {
                 <div 
                   key={i} 
                   className="bg-white rounded-[12px] overflow-hidden border border-neutral-border shadow-sm hover:shadow-md transition-all hover:-translate-y-1 group flex flex-col cursor-pointer"
-                  onClick={() => setShowCourseDetail(true)}
+                  onClick={() => { setSelectedCourseTitle(course.title); setSelectedCourseImage(course.image); setShowCourseDetail(true); }}
                 >
                   {/* Cover Image */}
                   <div className="relative aspect-video overflow-hidden bg-neutral-bg">

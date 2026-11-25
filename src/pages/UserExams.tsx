@@ -24,7 +24,7 @@ export default function UserExams() {
   const [selectedExam, setSelectedExam] = useState<any>(null);
   const [isTakingExam, setIsTakingExam] = useState(false);
   const [isViewingResult, setIsViewingResult] = useState(false);
-  const exams = [
+  const baseExams = [
     {
       title: "2026年春季网络安全基础认证考试",
       examName: "2026年春季网络安全基础认证考试",
@@ -146,6 +146,10 @@ export default function UserExams() {
       color: "text-blue-500 bg-blue-50"
     }
   ];
+
+  const exams = sessionStorage.getItem('user-training-scene') === 'network'
+    ? baseExams.slice(0, 4).map((exam, index) => ({ ...exam, title: ['网络基础与拓扑认证考试', '交换机与VLAN配置阶段测试', '路由配置与连通性测试', '网络故障排查综合考试'][index], examName: ['网络基础与拓扑认证考试', '交换机与VLAN配置阶段测试', '路由配置与连通性测试', '网络故障排查综合考试'][index], examRoom: '网络仿真实训考场' }))
+    : baseExams;
 
   if (isViewingResult && selectedExam) {
     return <ExamResult exam={selectedExam} onBack={() => { setIsViewingResult(false); setSelectedExam(null); }} />;

@@ -1,3 +1,4 @@
+import UserNetworkOverview from './UserNetworkOverview';
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Bot, Bookmark, Share2, Edit3, CheckCircle2 } from "lucide-react";
@@ -48,7 +49,7 @@ const KnowledgeCard: React.FC<{ card: any }> = ({ card }) => {
 import Footer from "@/components/Footer";
 import OnboardingModal from "@/components/OnboardingModal";
 
-export default function UserOverview() {
+function AIUserOverview() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const heroRef = useRef<HTMLDivElement>(null);
   const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
@@ -337,6 +338,7 @@ export default function UserOverview() {
         </div>
       </div>
 
+      {sessionStorage.getItem('user-training-scene') !== 'network' && <>
       {/* 5.2 Job Practical Cases */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="mb-16">
@@ -391,6 +393,8 @@ export default function UserOverview() {
         </div>
       </div>
 
+      </>}
+
       {/* 7. Registration Guidance */}
       {!isLoggedIn && (
       <div className="w-full bg-white py-16 border-t border-slate-200">
@@ -428,4 +432,8 @@ export default function UserOverview() {
       />
     </div>
   );
+}
+
+export default function UserOverview() {
+  return sessionStorage.getItem('user-training-scene') === 'network' ? <UserNetworkOverview /> : <AIUserOverview />;
 }

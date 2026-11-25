@@ -31,13 +31,13 @@ export default function TeacherProjectPreview() {
     }
     if (state.environment?.type === '虚机') {
       const machines = (state.environments || [state.environment]).filter(item => item.type === '虚机');
-      return <ProjectVMWorkspace title={state.project.title} machines={machines} canEdit={state.canEdit === true} onBack={onBack} />;
+      return <ProjectVMWorkspace title={state.project.title} introduction={state.project.introduction || state.project.desc || ''} machines={machines} canEdit={state.canEdit === true} onBack={onBack} />;
     }
     return <ProjectIDE projectTitle={state.project.title} showAIAssistant={false} showChecks onBack={onBack} />;
   }
 
   return <div className="flex-1 bg-[#f5f5f5]">
-    <ProjectDetail project={state.project} onBack={onBack} onStart={() => {
+    <ProjectDetail hideSource={state.scene === '网络仿真' || state.environment?.type === '虚机' || state.environments?.some(environment => environment.type === '虚机')} project={state.project} onBack={onBack} onStart={() => {
       navigate(`${location.pathname}?view=workspace`, { state });
     }} />
   </div>;

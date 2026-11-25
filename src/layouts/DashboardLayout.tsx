@@ -54,6 +54,9 @@ interface DashboardLayoutProps {
 export default function DashboardLayout({ type }: DashboardLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
+  const requestedScene = new URLSearchParams(location.search).get('scene');
+  if (type === 'user' && (requestedScene === 'network' || requestedScene === 'ai')) sessionStorage.setItem('user-training-scene', requestedScene);
+  const isNetworkScene = type === 'user' && sessionStorage.getItem('user-training-scene') === 'network';
   const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
 
   const [isAnswering, setIsAnswering] = React.useState(!!(window as any).__IS_ANSWERING__);
@@ -115,7 +118,7 @@ export default function DashboardLayout({ type }: DashboardLayoutProps) {
     { title: "系统管理", icon: Settings, href: "/admin/system" },
   ];
 
-  const items = type === "user" ? userItems : adminItems;
+  const items = type === "user" ? userItems.filter(item => !isNetworkScene || !["最佳实践", "数据集", "AI能力中心"].includes(item.title)) : adminItems;
 
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#f5f6f8]">

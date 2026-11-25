@@ -221,3 +221,38 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
   filter: brightness(1.04);
   box-shadow: 0 8px 24px #ff702c40;
 }
+
+/* Dark topology panels: subdued tracks with clearer hover feedback. */
+[data-network-dark-panel],
+[data-network-dark-panel] * {
+  scrollbar-width: thin;
+  scrollbar-color: #526873 #222d32;
+}
+[data-network-dark-panel]::-webkit-scrollbar,
+[data-network-dark-panel] *::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+[data-network-dark-panel]::-webkit-scrollbar-track,
+[data-network-dark-panel] *::-webkit-scrollbar-track {
+  background: #222d32;
+  border-radius: 8px;
+}
+[data-network-dark-panel]::-webkit-scrollbar-thumb,
+[data-network-dark-panel] *::-webkit-scrollbar-thumb {
+  background: #526873;
+  border: 2px solid #222d32;
+  border-radius: 8px;
+}
+[data-network-dark-panel]::-webkit-scrollbar-thumb:hover,
+[data-network-dark-panel] *::-webkit-scrollbar-thumb:hover {
+  background: #819aa7;
+}
+[data-network-dark-panel]::-webkit-scrollbar-corner,
+[data-network-dark-panel] *::-webkit-scrollbar-corner {
+  background: #222d32;
+}
+
+/* The teacher home thumb is drawn over content, without a scrollbar gutter. */
+.teacher-home-scroll-viewport { scrollbar-width: none; }
+.teacher-home-scroll-viewport::-webkit-scrollbar { display: none; }

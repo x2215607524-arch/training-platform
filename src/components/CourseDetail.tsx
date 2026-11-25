@@ -11,6 +11,7 @@ interface CourseDetailProps {
   onShowLearningPath?: () => void;
   initialLesson?: { title: string, type: string } | null;
   courseTitle?: string;
+  courseImage?: string;
   initialProgress?: number;
   isTeacher?: boolean;
 }
@@ -226,7 +227,7 @@ const NEW_QUESTIONS = [
   }
 ];
 
-export default function CourseDetail({ onBack, onShowLearningPath, initialLesson, isTeacher, courseTitle, initialProgress = 3.4 }: CourseDetailProps) {
+export default function CourseDetail({ onBack, onShowLearningPath, initialLesson, isTeacher, courseTitle, courseImage, initialProgress = 3.4 }: CourseDetailProps) {
   const [activeTab, setActiveTab] = useState('intro');
   const [isFavorited, setIsFavorited] = useState(false);
   const [isDatasetFavorited, setIsDatasetFavorited] = useState(false);
@@ -1114,7 +1115,7 @@ export default function CourseDetail({ onBack, onShowLearningPath, initialLesson
         {/* Background Image & Gradient */}
         <div className="absolute inset-0 z-0 overflow-hidden">
           <img 
-            src="https://picsum.photos/seed/pythoncourse/1920/400" 
+            src={courseImage || "https://picsum.photos/seed/pythoncourse/1920/400"} 
             alt="Course Banner" 
             className="w-full h-full object-cover opacity-15"
             referrerPolicy="no-referrer"
@@ -1163,7 +1164,7 @@ export default function CourseDetail({ onBack, onShowLearningPath, initialLesson
             <div className="z-10 shrink-0">
               <div className="w-[320px] h-[180px] rounded-xl overflow-hidden border-[6px] border-white shadow-2xl transition-transform duration-300 hover:scale-[1.02]">
                 <img 
-                  src="https://picsum.photos/seed/python/640/360" 
+                  src={courseImage || "https://picsum.photos/seed/python/640/360"} 
                   alt="Python Course Cover" 
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"

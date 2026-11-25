@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useDismissActionMenu } from '@/lib/useDismissActionMenu';
 import React, { useState, useRef, useEffect } from 'react';
 import { Plus, FolderKanban, HelpCircle, FileQuestion, FileText, Database, BookOpen, Copy, Eye, User, Calendar, Clock, Search, Trash2, Edit, Check, X, Users, CreditCard, Cpu, ShieldCheck, AlertCircle, CheckCircle, ShieldAlert, BarChart3, School, PenTool, ClipboardList } from 'lucide-react';
@@ -159,6 +160,20 @@ export default function TeacherHome() {
   const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' } | null>(null);
   const [activeCourseDropdownId, setActiveCourseDropdownId] = useState<number | null>(null);
   useDismissActionMenu(setActiveCourseDropdownId);
+  const [courseMenuPosition, setCourseMenuPosition] = useState({ left: 0, top: 0 });
+  useEffect(() => {
+    if (activeCourseDropdownId === null) return;
+    const dismiss = () => setActiveCourseDropdownId(null);
+    const onScroll = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-course-floating-menu]')) return;
+      dismiss();
+    };
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') dismiss(); };
+    window.addEventListener('resize', dismiss);
+    document.addEventListener('scroll', onScroll, true);
+    document.addEventListener('keydown', onKeyDown);
+    return () => { window.removeEventListener('resize', dismiss); document.removeEventListener('scroll', onScroll, true); document.removeEventListener('keydown', onKeyDown); };
+  }, [activeCourseDropdownId]);
 
 
 
@@ -442,21 +457,21 @@ export default function TeacherHome() {
                 }
               }}
               className={cn(
-                "p-5 rounded-2xl border flex items-center gap-4 cursor-pointer hover:-translate-y-1 hover:scale-[1.01] transition-all duration-300 group bg-white",
+                "p-5 rounded-2xl border flex items-center gap-4 cursor-pointer hover:-translate-y-1 hover:scale-[1.01] transition-all duration-300 group/teaching-tool bg-white",
                 tool.bgGradient,
                 tool.borderClass,
                 tool.shadowColor
               )}
             >
               {/* Microsoft Glassmorphism Icon container */}
-              <div className="relative w-12 h-12 rounded-xl flex items-center justify-center bg-white/90 border border-white shadow-[0_4px_12px_rgba(0,0,0,0.03),inset_0_1px_2px_rgba(255,255,255,0.85)] overflow-hidden group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
+              <div className="relative w-12 h-12 rounded-xl flex items-center justify-center bg-white/90 border border-white shadow-[0_4px_12px_rgba(0,0,0,0.03),inset_0_1px_2px_rgba(255,255,255,0.85)] overflow-hidden group-hover/teaching-tool:scale-110 transition-transform duration-300 flex-shrink-0">
                 {/* Visual refraction element - blurry backing sphere */}
                 <div className={cn("absolute inset-2 blur-[3px] rounded-full opacity-20 pointer-events-none", tool.iconBg)}></div>
                 <div className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white/60 blur-[1px] pointer-events-none"></div>
                 <tool.icon className={cn("w-5 h-5 drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.08)] relative z-10", tool.iconTextColor)} />
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className={cn("font-bold text-sm tracking-wide truncate group-hover:text-[#fa541c] transition-colors", tool.titleColor)}>{tool.title}</h4>
+                <h4 className={cn("font-bold text-sm tracking-wide truncate group-hover/teaching-tool:text-[#fa541c] transition-colors", tool.titleColor)}>{tool.title}</h4>
                 <p className={cn("text-[11px] mt-0.5 leading-tight truncate", tool.descColor)}>{tool.desc}</p>
               </div>
             </div>
@@ -642,18 +657,24 @@ export default function TeacherHome() {
 
                               {/* Dropdown for other options */}
                               <div className="relative" data-action-menu-open={activeCourseDropdownId === course.id}>
-                                <button 
+                                <button aria-haspopup="menu" aria-expanded={activeCourseDropdownId === course.id} 
                                   onClick={(e) => {
                                       e.stopPropagation();
+                                      const rect = e.currentTarget.getBoundingClientRect();
+                                      const height = (course.scope === '私有' ? 6 : 5) * 30 + 15;
+                                      const below = window.innerHeight - rect.bottom - 14;
+                                      const above = rect.top - 14;
+                                      const openBelow = below >= height || below >= above;
+                                      setCourseMenuPosition({ left: Math.max(8, Math.min(rect.right - 136, window.innerWidth - 144)), top: Math.max(8, Math.min(openBelow ? rect.bottom + 6 : rect.top - height - 6, window.innerHeight - height - 8)) });
                                       setActiveCourseDropdownId(activeCourseDropdownId === course.id ? null : course.id);
                                   }}
                                   className="text-[#fa541c] hover:text-[#e84a15] transition-colors bg-transparent border-0 cursor-pointer p-0 text-[13px] font-medium flex items-center gap-0.5 rounded-[4px]"
                                 >
                                   更多 <ChevronDown className="w-3 h-3" />
                                 </button>
-                                {activeCourseDropdownId === course.id && (
-                                  <div className="absolute right-0 mt-1.5 bg-white border border-neutral-200 rounded-[4px] shadow-lg py-1 z-30 min-w-[120px] text-left animate-in fade-in slide-in-from-top-1 duration-150">
-                                    <button 
+                                {activeCourseDropdownId === course.id && createPortal(
+                                  <div role="menu" aria-label={`${course.name}更多操作`} data-action-menu-open="true" data-course-floating-menu style={courseMenuPosition} onClick={event => { event.stopPropagation(); if ((event.target as Element).closest('button:not(:disabled)')) setActiveCourseDropdownId(null); }} className="fixed bg-white border border-neutral-200 rounded-[4px] shadow-lg py-1 z-[160] w-[136px] text-left animate-in fade-in duration-150">
+                                    <button role="menuitem"
                                       onClick={() => {
                                         setActiveCourseDropdownId(null);
                                         if (course.scope === '租户' || course.scope === '平台') return;
@@ -670,7 +691,7 @@ export default function TeacherHome() {
                                       }} 
                                       disabled={course.scope === '租户' || course.scope === '平台'}
                                       className={cn(
-                                        "w-full text-left px-3.5 py-1.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all font-medium",
+                                        "w-full h-[30px] text-left px-3.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all font-medium",
                                         (course.scope === '租户' || course.scope === '平台') 
                                           ? "text-neutral-400 cursor-not-allowed hover:bg-transparent" 
                                           : "text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50"
@@ -679,7 +700,7 @@ export default function TeacherHome() {
                                       编辑
                                     </button>
                                     {course.status === '草稿' ? (
-                                      <button 
+                                      <button role="menuitem"
                                         onClick={() => {
                                           setConfirmDialog({
                                             show: true,
@@ -688,12 +709,12 @@ export default function TeacherHome() {
                                             onConfirm: () => handlePublishCourse(course.id)
                                           });
                                         }} 
-                                        className="w-full text-left px-3.5 py-1.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50 font-medium"
+                                        className="w-full h-[30px] text-left px-3.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50 font-medium"
                                       >
                                         发布
                                       </button>
                                     ) : (
-                                      <button 
+                                      <button role="menuitem"
                                         onClick={() => {
                                           setConfirmDialog({
                                             show: true,
@@ -702,26 +723,26 @@ export default function TeacherHome() {
                                             onConfirm: () => handleCancelPublishCourse(course.id)
                                           });
                                         }} 
-                                        className="w-full text-left px-3.5 py-1.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50 font-medium"
+                                        className="w-full h-[30px] text-left px-3.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50 font-medium"
                                       >
                                         取消发布
                                       </button>
                                     )}
                                     {course.scope === '私有' && (
-                                      <button 
+                                      <button role="menuitem"
                                         onClick={() => {
                                           setApplyPublicCourse(course);
                                           setApplyReason('');
                                           setApplyRange('租户');
                                           setIsApplyPublicModalOpen(true);
                                         }} 
-                                        className="w-full text-left px-3.5 py-1.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50 font-medium"
+                                        className="w-full h-[30px] text-left px-3.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50 font-medium"
                                       >
                                         申请公开
                                       </button>
                                     )}
                                     {course.status === '已下架' ? (
-                                      <button 
+                                      <button role="menuitem"
                                         onClick={() => {
                                           setConfirmDialog({
                                             show: true,
@@ -730,30 +751,30 @@ export default function TeacherHome() {
                                             onConfirm: () => handlePublishCourse(course.id)
                                           });
                                         }} 
-                                        className="w-full text-left px-3.5 py-1.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50 font-medium"
+                                        className="w-full h-[30px] text-left px-3.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50 font-medium"
                                       >
                                         重新上架
                                       </button>
                                     ) : (
-                                      <button 
+                                      <button role="menuitem"
                                         onClick={() => {
                                           setOffShelfCourse(course);
                                           setOffShelfReason('');
                                           setIsOffShelfModalOpen(true);
                                         }} 
-                                        className="w-full text-left px-3.5 py-1.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50 font-medium"
+                                        className="w-full h-[30px] text-left px-3.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50 font-medium"
                                       >
                                         下架
                                       </button>
                                     )}
-                                    <button 
+                                    <button role="menuitem"
                                       onClick={() => handleCopyCourse(course)}
-                                      className="w-full text-left px-3.5 py-1.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50 font-medium"
+                                      className="w-full h-[30px] text-left px-3.5 text-[12px] bg-transparent border-0 cursor-pointer block transition-all text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50 font-medium"
                                     >
                                       复制
                                     </button>
                                     <div className="h-[1px] bg-neutral-100 my-0.5"></div>
-                                    <button 
+                                    <button role="menuitem"
                                       onClick={() => {
                                         if (course.scope === '租户' || course.scope === '平台') return;
                                         setConfirmDialog({
@@ -765,7 +786,7 @@ export default function TeacherHome() {
                                       }}
                                       disabled={course.scope === '租户' || course.scope === '平台'}
                                       className={cn(
-                                        "w-full text-left px-3.5 py-1.5 text-[12px] bg-transparent border-0 block transition-all cursor-pointer font-medium",
+                                        "w-full h-[30px] text-left px-3.5 text-[12px] bg-transparent border-0 block transition-all cursor-pointer font-medium",
                                         (course.scope === '租户' || course.scope === '平台') 
                                           ? "text-neutral-400 cursor-not-allowed hover:bg-transparent" 
                                           : "text-neutral-900 hover:text-[#fa541c] hover:bg-orange-50"
@@ -774,7 +795,7 @@ export default function TeacherHome() {
                                       删除
                                     </button>
                                   </div>
-                                )}
+                                , document.body)}
                               </div>
                             </div>
                           </td>

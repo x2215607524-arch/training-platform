@@ -105,7 +105,6 @@ export default function TeacherResources() {
   const [formProjects, setFormProjects] = useState(0);
   const [formDatasets, setFormDatasets] = useState(0);
   const [formPractices, setFormPractices] = useState(0);
-  const [formAiAssistants, setFormAiAssistants] = useState(0);
   const [formTokens, setFormTokens] = useState(0);
 
   // Bulk configure states
@@ -114,7 +113,6 @@ export default function TeacherResources() {
   const [bulkCpu, setBulkCpu] = useState(2);
   const [bulkProjects, setBulkProjects] = useState(3);
   const [bulkDatasets, setBulkDatasets] = useState(4);
-  const [bulkAiAssistants, setBulkAiAssistants] = useState(1);
   const [bulkTokens, setBulkTokens] = useState(4);
 
   // Toast state
@@ -157,7 +155,6 @@ export default function TeacherResources() {
     setFormProjects(user.quotas.projects);
     setFormDatasets(user.quotas.datasets);
     setFormPractices(user.quotas.practices);
-    setFormAiAssistants(user.quotas.aiAssistants);
     setFormTokens(user.quotas.tokens);
     setIsSingleAdjustOpen(true);
   };
@@ -174,7 +171,7 @@ export default function TeacherResources() {
         projects: formProjects,
         datasets: formDatasets,
         practices: formPractices,
-        aiAssistants: formAiAssistants,
+        aiAssistants: u.quotas.aiAssistants,
         tokens: formTokens
       }
     } : u));
@@ -202,7 +199,6 @@ export default function TeacherResources() {
             cpuHours: u.quotas.cpuHours + bulkCpu,
             projects: u.quotas.projects + bulkProjects,
             datasets: u.quotas.datasets + bulkDatasets,
-            aiAssistants: u.quotas.aiAssistants + bulkAiAssistants,
             tokens: u.quotas.tokens + bulkTokens
           }
         };
@@ -233,7 +229,7 @@ export default function TeacherResources() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-4 gap-4">
         <div className="flex items-end gap-4">
           <h1 className="text-xl font-bold text-neutral-900">资源分配</h1>
-          <p className="text-sm text-neutral-500 mb-0.5">查看及配置学生的算力与配额资源（包含GPU卡时、CPU时长、项目数、数据集数、智能助手等）</p>
+          <p className="text-sm text-neutral-500 mb-0.5">查看及配置学生的算力与配额资源（包含GPU卡时、CPU时长、项目数、数据集数、token余额等）</p>
         </div>
       </div>
 
@@ -260,7 +256,6 @@ export default function TeacherResources() {
                 setBulkCpu(2);
                 setBulkProjects(3);
                 setBulkDatasets(4);
-                setBulkAiAssistants(1);
                 setBulkTokens(4);
                 setIsBulkOpen(true);
               }} 
@@ -296,8 +291,6 @@ export default function TeacherResources() {
                 <th className="px-3 py-3.5 font-medium text-left">CPU时长</th>
                 <th className="px-3 py-3.5 font-medium text-left">项目数</th>
                 <th className="px-3 py-3.5 font-medium text-left">数据集数</th>
-                <th className="px-3 py-3.5 font-medium text-left">最佳实践数</th>
-                <th className="px-3 py-3.5 font-medium text-left">智能助手数</th>
                 <th className="px-3 py-3.5 font-medium text-left">token余额</th>
                 <th className="pl-3 pr-6 py-3.5 font-medium text-left">操作</th>
               </tr>
@@ -325,8 +318,6 @@ export default function TeacherResources() {
                   <td className="px-3 py-3 text-neutral-800 font-mono">{u.quotas.cpuHours}</td>
                   <td className="px-3 py-3 text-neutral-800 font-mono">{u.quotas.projects}</td>
                   <td className="px-3 py-3 text-neutral-800 font-mono">{u.quotas.datasets}</td>
-                  <td className="px-3 py-3 text-neutral-800 font-mono">{u.quotas.practices}</td>
-                  <td className="px-3 py-3 text-neutral-800 font-mono">{u.quotas.aiAssistants}</td>
                   <td className="px-3 py-3 text-neutral-800 font-mono">{u.quotas.tokens}</td>
                   <td className="pl-3 pr-6 py-3">
                     <button 
@@ -340,7 +331,7 @@ export default function TeacherResources() {
               ))}
               {filteredUsers.length === 0 && (
                 <tr>
-                  <td colSpan={11} className="py-12 text-center text-neutral-400">暂无符合筛选条件的数据</td>
+                  <td colSpan={9} className="py-12 text-center text-neutral-400">暂无符合筛选条件的数据</td>
                 </tr>
               )}
             </tbody>
@@ -450,20 +441,6 @@ export default function TeacherResources() {
                   />
                 </div>
 
-                {/* 智能助手数 */}
-                <div className="grid grid-cols-[100px_1fr] items-center gap-4">
-                  <label className="text-[13px] font-bold text-[#262626] text-right">
-                    智能助手数 <span className="text-[#fa541c]">*</span>
-                  </label>
-                  <input 
-                    type="number"
-                    min="0"
-                    value={formAiAssistants}
-                    onChange={(e) => setFormAiAssistants(Number(e.target.value))}
-                    className="w-full border border-neutral-200 rounded-[4px] px-3.5 py-2 text-xs focus:outline-none focus:border-[#fa541c] focus:ring-1 focus:ring-[#fa541c] transition-all placeholder:text-neutral-400 text-neutral-800 bg-white"
-                    required
-                  />
-                </div>
 
                 {/* token余额 */}
                 <div className="grid grid-cols-[100px_1fr] items-center gap-4">
@@ -590,20 +567,6 @@ export default function TeacherResources() {
                   />
                 </div>
 
-                {/* 智能助手数 */}
-                <div className="grid grid-cols-[100px_1fr] items-center gap-4">
-                  <label className="text-[13px] font-bold text-[#262626] text-right">
-                    智能助手数 <span className="text-[#fa541c]">*</span>
-                  </label>
-                  <input 
-                    type="number"
-                    min="0"
-                    value={bulkAiAssistants}
-                    onChange={(e) => setBulkAiAssistants(Number(e.target.value))}
-                    className="w-full border border-neutral-200 rounded-[4px] px-3.5 py-2 text-xs focus:outline-none focus:border-[#fa541c] focus:ring-1 focus:ring-[#fa541c] transition-all placeholder:text-neutral-400 text-neutral-800 bg-white"
-                    required
-                  />
-                </div>
 
                 {/* token余额 */}
                 <div className="grid grid-cols-[100px_1fr] items-center gap-4">

@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+import { project2Introduction } from '@/data/project2Introduction';
 import { useDismissActionMenu } from '@/lib/useDismissActionMenu';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
@@ -423,6 +425,20 @@ export default function TeacherProjects({
   const [projectToApply, setProjectToApply] = useState<Project | null>(null);
   const [activeDropdownId, setActiveDropdownId] = useState<number | null>(null);
   useDismissActionMenu(setActiveDropdownId);
+  const [actionMenuPosition, setActionMenuPosition] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
+  useEffect(() => {
+    if (activeDropdownId === null) return;
+    const dismiss = () => setActiveDropdownId(null);
+    const onScroll = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-project-floating-menu]')) return;
+      dismiss();
+    };
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') dismiss(); };
+    window.addEventListener('resize', dismiss);
+    document.addEventListener('scroll', onScroll, true);
+    document.addEventListener('keydown', onKeyDown);
+    return () => { window.removeEventListener('resize', dismiss); document.removeEventListener('scroll', onScroll, true); document.removeEventListener('keydown', onKeyDown); };
+  }, [activeDropdownId]);
   const [applyTargetAudience, setApplyTargetAudience] = useState('');
   const [applyUsageSuggestion, setApplyUsageSuggestion] = useState('');
   const [applyRange, setApplyRange] = useState<'租户' | '平台'>('租户');
@@ -562,6 +578,7 @@ export default function TeacherProjects({
     {
       id: 2,
       name: '项目2',
+      introduction: project2Introduction,
       desc: '基于虚拟机的微服务实训部署',
       type: '编程项目',
       difficulty: '高级',
@@ -1304,20 +1321,27 @@ export default function TeacherProjects({
 
                           return (
                             <div className="relative" data-action-menu-open={activeDropdownId === proj.id}>
-                              <button 
+                              <button aria-haspopup="menu" aria-expanded={activeDropdownId === proj.id} 
                                 onClick={(e) => {
                                   e.stopPropagation();
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  const height = secondaryActions.length * 30 + 10;
+                                  const below = window.innerHeight - rect.bottom - 14;
+                                  const above = rect.top - 14;
+                                  const openBelow = below >= height || below >= above;
+                                  setActionMenuPosition({ left: Math.max(8, Math.min(rect.right - 136, window.innerWidth - 144)), top: Math.max(8, Math.min(openBelow ? rect.bottom + 6 : rect.top - height - 6, window.innerHeight - height - 8)) });
                                   setActiveDropdownId(activeDropdownId === proj.id ? null : proj.id);
                                 }}
                                 className="text-[#fa541c] hover:text-[#e84a15] transition-colors bg-transparent border-0 cursor-pointer font-medium text-[13px] rounded-[4px] flex items-center gap-0.5"
                               >
                                 更多 <ChevronDown className="w-3 h-3" />
                               </button>
-                              {activeDropdownId === proj.id && (
-                                <div className="absolute right-0 top-full mt-1.5 bg-white border border-neutral-200 rounded shadow-lg py-1 z-40 min-w-[120px] text-left animate-in fade-in slide-in-from-top-1 duration-150">
+                              {activeDropdownId === proj.id && createPortal(
+                                <div role="menu" aria-label={`${proj.name}更多操作`} data-action-menu-open="true" data-project-floating-menu style={actionMenuPosition} onClick={event => event.stopPropagation()} className="fixed bg-white border border-neutral-200 rounded-[4px] shadow-lg py-1 z-[160] w-[136px] text-left animate-in fade-in duration-150">
                                   {secondaryActions.map((act, actIdx) => (
                                     <button 
                                       key={actIdx}
+                                      role="menuitem"
                                       disabled={act.disabled}
                                       onClick={() => {
                                         if (act.disabled) return;
@@ -1325,7 +1349,7 @@ export default function TeacherProjects({
                                         act.onClick();
                                       }}
                                       className={cn(
-                                        "w-full text-left px-3.5 py-1.5 text-[12px] bg-transparent border-0 block transition-all font-medium",
+                                        "w-full h-[30px] text-left px-3.5 text-[12px] bg-transparent border-0 block transition-all font-medium",
                                         act.disabled
                                           ? "text-neutral-400 cursor-not-allowed hover:bg-transparent"
                                           : "text-neutral-900 cursor-pointer hover:text-[#fa541c] hover:bg-orange-50"
@@ -1335,7 +1359,7 @@ export default function TeacherProjects({
                                     </button>
                                   ))}
                                 </div>
-                              )}
+                              , document.body)}
                             </div>
                           );
                         })()}

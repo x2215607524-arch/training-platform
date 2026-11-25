@@ -143,6 +143,7 @@ export default function App() {
         {/* User Dashboard */}
         <Route path="/user" element={<DashboardLayout type="user" />}>
           <Route index element={<UserOverview />} />
+          <Route path="network-simulation" element={<Navigate to="/user?scene=network" replace />} />
           <Route path="center" element={<UserCenterLayout />}>
             <Route index element={<Navigate to="/user/center/profile" replace />} />
             <Route path="profile" element={<UserCenterProfile />} />

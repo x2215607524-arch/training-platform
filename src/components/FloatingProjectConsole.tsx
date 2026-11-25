@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Maximize2, Minus, Monitor, Copy, X } from 'lucide-react';
 import ProjectVMWorkspace, { type ProjectVirtualMachine } from './ProjectVMWorkspace';
@@ -5,7 +6,19 @@ import ProjectVMWorkspace, { type ProjectVirtualMachine } from './ProjectVMWorks
 type Frame = { x: number; y: number; width: number; height: number };
 const control = 'p-2 rounded hover:bg-neutral-100 cursor-pointer text-neutral-500 hover:text-[#fa541c]';
 
-export default function FloatingProjectConsole({ title, machines, canEdit, onClose }: { title: string; machines: ProjectVirtualMachine[]; canEdit: boolean; onClose: () => void }) {
+export default function FloatingProjectConsole({ title, machines, canEdit, onClose, onCloseMachine }: { title: string; machines: ProjectVirtualMachine[]; canEdit: boolean; onClose: () => void; onCloseMachine?: (id: string) => void }) {
+  const overlay = useRef<HTMLDivElement>(null);
+  const [portalTarget, setPortalTarget] = useState<Element>(() => document.fullscreenElement || document.body);
+  useEffect(() => {
+    const updateTarget = () => {
+      const fullscreen = document.fullscreenElement;
+      // Keep the console mounted when one of its VNC panels enters fullscreen.
+      if (fullscreen && overlay.current?.contains(fullscreen)) return;
+      setPortalTarget(fullscreen || document.body);
+    };
+    document.addEventListener('fullscreenchange', updateTarget);
+    return () => document.removeEventListener('fullscreenchange', updateTarget);
+  }, []);
   const bounds = () => ({ left: 0, top: 0, width: window.innerWidth, height: window.innerHeight });
   const fit = (frame: Frame, icon = false): Frame => {
     const area = bounds();
@@ -46,15 +59,15 @@ export default function FloatingProjectConsole({ title, machines, canEdit, onClo
     else { restoreFrame.current = frame; const area = bounds(); setFrame({ x: area.left, y: area.top, width: area.width, height: area.height }); }
     setMaximized(!maximized);
   };
-  return <div className="fixed inset-0 z-[120] pointer-events-none" onPointerDown={event => event.stopPropagation()}>
+  return createPortal(<div ref={overlay} className="fixed inset-0 z-[240] pointer-events-none" onPointerDown={event => event.stopPropagation()}>
     <section role="dialog" aria-label="节点控制台" style={{ left: frame.x, top: frame.y, width: frame.width, height: frame.height, display: minimized ? 'none' : 'flex' }} className="absolute pointer-events-auto flex-col bg-white rounded-lg border border-neutral-200 shadow-2xl overflow-hidden">
       <header className="h-11 shrink-0 flex items-center justify-between gap-2 px-3 border-b border-neutral-200 bg-neutral-50 cursor-move select-none touch-none" onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onDoubleClick={event => { if (!(event.target as Element).closest('button')) toggleMaximize(); }}>
         <span className="flex items-center gap-2 min-w-0"><Monitor size={16} className="text-[#fa541c] shrink-0" /><span className="truncate text-xs font-medium" title={title}>{machines.length > 1 ? `${machines.length} 台虚机` : machines[0]?.name || '虚机'} · 控制台</span></span>
         <div className="flex shrink-0"><button aria-label="最小化控制台" title="最小化" className={control} onClick={() => { setIconPosition(fit({ ...frame, width: 56, height: 56 }, true)); setMinimized(true); }}><Minus size={15} /></button><button aria-label={maximized ? '恢复正常大小' : '最大化控制台'} title={maximized ? '恢复正常大小' : '最大化控制台'} className={`${control} flex items-center gap-1.5`} onClick={toggleMaximize}>{maximized ? <Copy size={15} /> : <Maximize2 size={15} />}</button><button aria-label="关闭悬浮控制台" className={control} onClick={onClose}><X size={15} /></button></div>
       </header>
-      <div className="relative flex-1 min-h-0 overflow-auto"><ProjectVMWorkspace embedded title={title} machines={machines} canEdit={canEdit} onBack={onClose} /></div>
+      <div className="relative flex-1 min-h-0 overflow-auto"><ProjectVMWorkspace embedded title={title} machines={machines} canEdit={canEdit} onBack={onClose} onCloseMachine={onCloseMachine} /></div>
       <div aria-label="拖动调整控制台大小" title="拖动调整大小" className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize touch-none border-b-2 border-r-2 border-orange-300" onPointerDown={event => start(event, false, true)} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} />
     </section>
     {minimized && <button aria-label="恢复控制台" title={`${machines[0]?.name || title} · 点击恢复，拖动移动`} style={{ left: iconPosition.x, top: iconPosition.y }} className="absolute pointer-events-auto w-14 h-14 rounded-xl shadow-lg bg-[#fa541c] text-white flex flex-col items-center justify-center gap-1 cursor-move select-none touch-none" onPointerDown={event => start(event, true)} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onClick={() => { if (!moved.current) { const restored = fit({ ...iconPosition, width: 960, height: 620 }); setFrame(restored); restoreFrame.current = restored; setMaximized(false); setMinimized(false); } }}><Monitor size={20} /><span className="text-[10px]">控制台</span></button>}
-  </div>;
+  </div>, portalTarget);
 }

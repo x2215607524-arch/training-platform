@@ -2,7 +2,7 @@ import { Github, Twitter, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ZhiYunLogo } from "@/components/icons/ZhiYunLogo";
 
-export default function Footer() {
+export default function Footer({ scene = "ai" }: { scene?: "ai" | "network" }) {
   return (
     <footer className="bg-white border-t border-slate-200 pt-16 pb-8 mt-16">
       <div className="max-w-7xl mx-auto px-6">
@@ -15,7 +15,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-slate-500 text-sm leading-relaxed mb-6">
-              新一代翼实训平台，致力于培养具备实战能力的AI工程师，助力企业数字化转型。
+              {scene === "network" ? "新一代翼实训平台，致力于培养具备实战能力的网络工程师，以网络仿真连接理论与实践。" : "新一代翼实训平台，致力于培养具备实战能力的AI工程师，助力企业数字化转型。"}
             </p>
             <div className="flex items-center gap-4">
               <a href="#" className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-[#fa541c] hover:text-white transition-colors">
@@ -33,7 +33,7 @@ export default function Footer() {
           <div>
             <h3 className="font-semibold text-slate-900 mb-6">产品服务</h3>
             <ul className="space-y-4">
-              <li><Link to="#" className="text-slate-500 hover:text-[#fa541c] text-sm transition-colors">AI 课程体系</Link></li>
+              <li><Link to="#" className="text-slate-500 hover:text-[#fa541c] text-sm transition-colors">{scene === "network" ? "网络仿真课程体系" : "AI 课程体系"}</Link></li>
               <li><Link to="#" className="text-slate-500 hover:text-[#fa541c] text-sm transition-colors">企业级实战项目</Link></li>
               <li><Link to="#" className="text-slate-500 hover:text-[#fa541c] text-sm transition-colors">在线实验环境</Link></li>
               <li><Link to="#" className="text-slate-500 hover:text-[#fa541c] text-sm transition-colors">能力认证考试</Link></li>

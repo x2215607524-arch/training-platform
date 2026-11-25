@@ -1,3 +1,5 @@
+import CompetitionCandidateList from "@/components/competition/CompetitionCandidateList";
+import CloudAccountImport from "@/components/competition/CloudAccountImport";
 import React, { useEffect, useRef, useState } from "react";
 import { 
   Trophy, Users, Award, Clock, CheckCircle, AlertTriangle, Search, 
@@ -436,6 +438,11 @@ function CloudAccountCreateDrawer({ mode = "create", initialAccount, onClose, on
 
 function CloudAccountPanel({ onNotify }: { onNotify: (message: string) => void }) {
   const [accounts, setAccounts] = useState<CloudAccount[]>(initialCloudAccounts);
+  const [showImport, setShowImport] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkDeleteIds, setBulkDeleteIds] = useState<string[] | null>(null);
+  const selectedAccounts = accounts.filter(account => selectedIds.includes(account.id));
+
   const [keyword, setKeyword] = useState("");
   const [showCreateDrawer, setShowCreateDrawer] = useState(false);
   const [editingAccount, setEditingAccount] = useState<CloudAccount | null>(null);
@@ -499,14 +506,15 @@ function CloudAccountPanel({ onNotify }: { onNotify: (message: string) => void }
               className="h-9 w-full border border-neutral-border rounded-full pl-9 pr-4 text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:border-[#fa541c] focus:ring-1 focus:ring-[#fa541c] transition-all"
             />
           </div>
-          <Button onClick={() => setShowCreateDrawer(true)} className="h-9 px-5 rounded-[4px] bg-[#fa541c] hover:bg-[#e84a15] text-white text-sm font-semibold border-0 cursor-pointer self-end sm:self-auto">
+          <div className="flex gap-3"><Button variant="outline" disabled={!selectedAccounts.length} onClick={() => setBulkDeleteIds(selectedAccounts.map(account => account.id))} className="text-red-600">批量删除{selectedAccounts.length > 0 ? `（${selectedAccounts.length}）` : ""}</Button><Button variant="outline" onClick={() => setShowImport(true)}>批量导入</Button><Button onClick={() => setShowCreateDrawer(true)} className="h-9 px-5 rounded-[4px] bg-[#fa541c] hover:bg-[#e84a15] text-white text-sm font-semibold border-0 cursor-pointer self-end sm:self-auto">
             <Plus className="w-4 h-4" />新建
-          </Button>
+          </Button></div>
         </div>
         <div className="overflow-x-auto custom-scrollbar">
           <table className="w-full min-w-[1080px] text-left border-collapse whitespace-nowrap">
             <thead>
               <tr className="bg-neutral-50/80 border-b border-neutral-border text-[13px] text-neutral-600">
+                <th className="pl-5 py-3.5 w-12"><input type="checkbox" aria-label="选择当前筛选的全部云账号" className="accent-[#fa541c]" checked={visibleAccounts.length > 0 && visibleAccounts.every(account => selectedIds.includes(account.id))} ref={element => { if (element) element.indeterminate = visibleAccounts.some(account => selectedIds.includes(account.id)) && !visibleAccounts.every(account => selectedIds.includes(account.id)); }} onChange={event => setSelectedIds(previous => event.target.checked ? [...new Set([...previous, ...visibleAccounts.map(account => account.id)])] : previous.filter(id => !visibleAccounts.some(account => account.id === id)))} /></th>
                 {["云账号", "项目ID", "domainID", "使用状态", "平台", "使用账号", "创建时间", "操作"].map(label => (
                   <th key={label} className="px-5 py-3.5 font-semibold">{label}</th>
                 ))}
@@ -515,6 +523,7 @@ function CloudAccountPanel({ onNotify }: { onNotify: (message: string) => void }
             <tbody>
               {visibleAccounts.map(account => (
                 <tr key={account.id} className="border-b border-neutral-100 last:border-b-0 hover:bg-neutral-50/40 text-[13px]">
+                  <td className="pl-5 py-4"><input type="checkbox" aria-label={`选择云账号 ${account.id}`} className="accent-[#fa541c]" checked={selectedIds.includes(account.id)} onChange={event => setSelectedIds(previous => event.target.checked ? [...new Set([...previous, account.id])] : previous.filter(id => id !== account.id))} /></td>
                   <td className="px-5 py-4 text-neutral-700 font-medium"><span className="block max-w-[150px] truncate" title={account.id}>{account.id}</span></td>
                   <td className="px-5 py-4 text-neutral-500">{account.projectId}</td>
                   <td className="px-5 py-4 text-neutral-500">{account.domainId}</td>
@@ -531,12 +540,30 @@ function CloudAccountPanel({ onNotify }: { onNotify: (message: string) => void }
                   </div></td>
                 </tr>
               ))}
-              {visibleAccounts.length === 0 && <tr><td colSpan={8} className="py-16 text-center text-sm text-neutral-400">暂无符合条件的云账号</td></tr>}
+              {visibleAccounts.length === 0 && <tr><td colSpan={9} className="py-16 text-center text-sm text-neutral-400">暂无符合条件的云账号</td></tr>}
             </tbody>
           </table>
         </div>
         <div className="px-6 py-4 border-t border-neutral-border/30 text-right text-[13px] text-neutral-500">共 {visibleAccounts.length} 条</div>
       </div>
+      {bulkDeleteIds && <div className="fixed inset-0 z-[250] bg-black/45 flex items-center justify-center p-4">
+        <section role="alertdialog" aria-modal="true" aria-labelledby="bulk-cloud-delete-title" aria-describedby="bulk-cloud-delete-description" className="bg-white rounded-lg shadow-xl w-full max-w-lg p-6">
+          <h2 id="bulk-cloud-delete-title" className="font-semibold text-lg">确认批量删除云账号</h2>
+          <p id="bulk-cloud-delete-description" className="mt-4 text-sm text-neutral-600">即将删除 {bulkDeleteIds.length} 个云账号，该操作不可撤销。</p>
+          {accounts.some(account => bulkDeleteIds.includes(account.id) && account.status === "使用中") && <p className="mt-3 text-sm text-orange-600">所选账号中包含使用中的账号，请确认不再需要后再删除。</p>}
+          <ul className="mt-4 max-h-48 overflow-auto bg-neutral-50 rounded p-3 text-sm space-y-2">{bulkDeleteIds.map(id => <li key={id} className="break-all">{id}</li>)}</ul>
+          <footer className="flex justify-end gap-3 mt-6"><Button variant="outline" autoFocus onClick={() => setBulkDeleteIds(null)}>取消</Button><Button className="bg-red-600 hover:bg-red-700 text-white" onClick={() => {
+            const count = accounts.filter(account => bulkDeleteIds.includes(account.id)).length;
+            setAccounts(previous => previous.filter(account => !bulkDeleteIds.includes(account.id)));
+            setSelectedIds(previous => previous.filter(id => !bulkDeleteIds.includes(id)));
+            setBulkDeleteIds(null); onNotify(`成功删除 ${count} 个云账号`);
+          }}>确认删除</Button></footer>
+        </section>
+      </div>}
+      {showImport && <CloudAccountImport existing={accounts.map(account => account.id)} onClose={() => setShowImport(false)} onImport={rows => {
+        setAccounts(previous => [...rows.map(row => ({ ...row, status: "使用完" as const, userAccount: "—", createdAt: getCurrentDateTimeSecond() })), ...previous]);
+        setKeyword(""); setShowImport(false); onNotify(`成功导入 ${rows.length} 条云账号`);
+      }} />}
       {showCreateDrawer && <CloudAccountCreateDrawer onClose={() => setShowCreateDrawer(false)} onSave={createAccount} />}
       {editingAccount && <CloudAccountCreateDrawer mode="edit" initialAccount={editingAccount} onClose={() => setEditingAccount(null)} onSave={editAccount} />}
       {confirmAction && (
@@ -575,6 +602,7 @@ export default function AdminCompetitionsPage() {
   // --- Dynamic State Managers ---
   const [competitions, setCompetitions] = useState<Competition[]>(initialCompetitions);
   const [applications, setApplications] = useState<ApplicationRequest[]>(initialApplications);
+  const [candidateDrawerId, setCandidateDrawerId] = useState<string | null>(null);
   const [teams, setTeams] = useState<Record<string, Team[]>>(initialTeams);
   const [leaderboards, setLeaderboards] = useState<Record<string, LeaderboardRecord[]>>(initialLeaderboards);
 
@@ -895,7 +923,7 @@ export default function AdminCompetitionsPage() {
               { label: "检查项", run: () => openManagementDialog(menuCompetition, "checks") },
               { label: "分值配比", run: () => openManagementDialog(menuCompetition, "scoring") },
               { label: "监考信息", run: () => openManagementDialog(menuCompetition, "proctor") },
-              { label: "参赛队伍", run: () => { setSelectedCompId(menuCompetition.id); setActiveTab("teams"); } },
+              { label: "考生名单", run: () => { setCandidateDrawerId(menuCompetition.id); } },
               { label: "复制", run: () => handleCopyCompetition(menuCompetition) },
               { label: menuCompetition.visible ? "隐藏" : "显示", run: () => { setCompetitions(prev => prev.map(comp => comp.id === menuCompetition.id ? { ...comp, visible: !comp.visible } : comp)); triggerToast(menuCompetition.visible ? "竞赛已隐藏" : "竞赛已显示"); } },
               { label: "驾驶舱", run: () => openManagementDialog(menuCompetition, "cockpit") },
@@ -1304,114 +1332,7 @@ export default function AdminCompetitionsPage() {
           </div>
         )}
 
-        {/* ==================== 4. 参赛队伍管理 ==================== */}
-        {activeTab === "teams" && (
-          <div className="space-y-6 flex flex-col flex-1 min-h-0 animate-slide-up">
-            
-            {/* Header + Selector */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shrink-0 border-b border-neutral-200 pb-4">
-              <div>
-                <h1 className="text-lg font-black text-neutral-title flex items-center gap-2">
-                  <Users className="w-5.5 h-5.5 text-[#fa541c]" />
-                  <span>参赛报名队伍名册</span>
-                </h1>
-                <p className="text-xs text-neutral-caption mt-1">
-                  检索名册、筛选及监控队伍提交频次。对于违规刷分或脚本异常提报可直接拉黑封禁。
-                </p>
-              </div>
-
-              {/* Contest selector mapping */}
-              <div className="flex items-center gap-2 text-xs font-bold text-neutral-body">
-                <span>选择目标公开竞赛:</span>
-                <select
-                  value={selectedCompId}
-                  onChange={(e) => setSelectedCompId(e.target.value)}
-                  className="border border-neutral-200 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:border-[#fa541c]"
-                >
-                  {competitions.map(c => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Teams master list container */}
-            <div className="bg-white rounded-xl border border-neutral-border shadow-3xs overflow-hidden flex-1 flex flex-col min-h-[300px]">
-              <div className="overflow-x-auto flex-1 custom-scrollbar">
-                <table className="w-full text-left border-collapse min-w-[800px]">
-                  <thead>
-                    <tr className="bg-neutral-50/50 border-b border-neutral-100 text-[11.5px] text-neutral-600 font-bold uppercase select-none">
-                      <th className="px-6 py-4">队伍名称</th>
-                      <th className="px-6 py-4">队长姓名</th>
-                      <th className="px-6 py-4">队员结构</th>
-                      <th className="px-6 py-4">所属院校</th>
-                      <th className="px-6 py-4">沙箱累计提报</th>
-                      <th className="px-6 py-4">队伍状态</th>
-                      <th className="px-6 py-4">报名登记时间</th>
-                      <th className="px-6 py-4 text-center">状态管理</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-neutral-100 text-xs">
-                    {(!teams[selectedCompId] || teams[selectedCompId].length === 0) ? (
-                      <tr>
-                        <td colSpan={8} className="px-6 py-12 text-center text-neutral-400">
-                          <AlertCircle className="w-8 h-8 text-neutral-300 mx-auto mb-2" />
-                          <span>该赛事当前暂无注册或提报中的参赛队伍名录。</span>
-                        </td>
-                      </tr>
-                    ) : (
-                      teams[selectedCompId].map((team) => (
-                        <tr key={team.id} className="hover:bg-neutral-50/30 transition-colors">
-                          <td className="px-6 py-4 font-black text-neutral-title">{team.name}</td>
-                          <td className="px-6 py-4 font-medium text-neutral-body">{team.captain}</td>
-                          <td className="px-6 py-4 font-mono font-semibold text-neutral-body">{team.membersCount} 人结构</td>
-                          <td className="px-6 py-4 font-medium text-neutral-body">{team.school}</td>
-                          <td className="px-6 py-4 font-mono font-bold text-[#fa541c]">{team.submissions} 次</td>
-                          <td className="px-6 py-4">
-                            <span className={cn(
-                              "px-2 py-0.5 rounded-[4px] text-[9.5px] font-black border uppercase tracking-wider",
-                              team.status === "正常" ? "bg-emerald-50 border-emerald-200 text-emerald-600" : "bg-red-50 border-red-200 text-red-600"
-                            )}>
-                              {team.status}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 font-mono text-[10.5px] text-neutral-caption font-semibold">{team.regDate}</td>
-                          <td className="px-6 py-4 text-center">
-                            <button
-                              onClick={() => handleToggleTeamBan(team.id, team.status)}
-                              className={cn(
-                                "text-xs font-bold px-3 py-1 border rounded-lg cursor-pointer transition-colors shadow-3xs",
-                                team.status === "正常" 
-                                  ? "border-red-200 bg-red-50 text-red-500 hover:bg-red-100" 
-                                  : "border-emerald-200 bg-emerald-50 text-emerald-500 hover:bg-emerald-100"
-                              )}
-                            >
-                              {team.status === "正常" ? "封禁" : "恢复"}
-                            </button>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Counts bar */}
-              <div className="bg-neutral-50 px-6 py-3 border-t border-neutral-100 flex justify-between items-center text-xs font-semibold text-neutral-body shrink-0 select-none">
-                <span>当前赛事登记队伍量: {teams[selectedCompId]?.length || 0} 支</span>
-                <button
-                  onClick={() => handleSimulateExport(`参赛队伍花名册_${selectedCompId}`)}
-                  className="text-[#fa541c] hover:text-[#e84a15] font-bold flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1 border border-neutral-200 rounded-lg shadow-3xs"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>导出队伍花名册</span>
-                </button>
-              </div>
-
-            </div>
-
-          </div>
-        )}
+        {competitions.map(comp => <React.Fragment key={comp.id}><CompetitionCandidateList open={candidateDrawerId === comp.id} title={comp.name} onBack={() => setCandidateDrawerId(null)} onNotify={triggerToast} /></React.Fragment>)}
 
         {/* ==================== 5. 成绩与排行榜 ==================== */}
         {activeTab === "scores" && (

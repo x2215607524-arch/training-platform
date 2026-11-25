@@ -3,7 +3,8 @@ import { uniqueDeviceName } from './topologyGeometry';
 export type Kind = 'vm' | 'switch' | 'bridge' | 'text' | 'rectangle' | 'line' | 'dashed';
 export const NODE_STATUSES = ['未初始化', '关机', '启动异常', '正在运行', '排队初始化', '正在初始化', '排队删除'] as const;
 export type NodeStatus = typeof NODE_STATUSES[number];
-export type Device = { id: string; name: string; kind: Kind; x: number; y: number; bridge: string; status: NodeStatus; image: string; ports?: string[] };
+export type DeviceCloudInit = { interfaces: Record<string, { mode: 'none' | 'dhcp' | 'static'; address?: string; gateway?: string }>; dns: string; searchDomain: string; username: string; password: string; sshKeys: string };
+export type Device = { id: string; name: string; kind: Kind; x: number; y: number; bridge: string; status: NodeStatus; image: string; ports?: string[]; autoStart?: boolean; specification?: string; cloudInit?: DeviceCloudInit; advanced?: { cpuLimit?: string; platform?: string; architecture?: string; kvm?: string; numa?: string; scsi?: string; qemuArgs?: string; terminal?: string; os?: string; bios?: string } };
 export type Link = { id: string; from: string; to: string; fromPort?: string; toPort?: string };
 export type Topology = { devices: Device[]; links: Link[]; version?: number };
 export const STATUS_STYLE: Record<NodeStatus, { dot: string; badge: string }> = {

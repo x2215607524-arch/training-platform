@@ -1,3 +1,4 @@
+import ProjectIntroduction from './ProjectIntroduction';
 import React, { useState, useRef } from 'react';
 import { ChevronRight, Star, Share2, Bookmark, PlayCircle, Lock, MessageSquare, ThumbsUp, ChevronLeft, CheckCircle2, FileText, Code, CheckSquare, List, Activity, Settings, Eye, Play, Users, Download, ChevronDown, Copy, Folder, Info, Clock, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -20,9 +21,10 @@ interface ProjectDetailProps {
   project: ProjectData;
   onBack: () => void;
   onStart?: () => void;
+  hideSource?: boolean;
 }
 
-export default function ProjectDetail({ project, onBack, onStart }: ProjectDetailProps) {
+export default function ProjectDetail({ project, onBack, onStart, hideSource = false }: ProjectDetailProps) {
   const [activeTab, setActiveTab] = useState('intro');
   const [isFavorited, setIsFavorited] = useState(false);
   const [isVersionDropdownOpen, setIsVersionDropdownOpen] = useState(false);
@@ -165,7 +167,7 @@ export default function ProjectDetail({ project, onBack, onStart }: ProjectDetai
               {[
                 { id: 'intro', label: '项目介绍' },
                 { id: 'source', label: '源码' },
-              ].map((tab) => (
+              ].filter(tab => !hideSource || tab.id !== 'source').map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
@@ -179,7 +181,7 @@ export default function ProjectDetail({ project, onBack, onStart }: ProjectDetai
               ))}
             </div>
             <div className="flex items-center gap-4">
-              {activeTab === 'source' && (
+              {!hideSource && activeTab === 'source' && (
                 <button 
                   onClick={handleDownloadSource}
                   className="flex items-center gap-1.5 px-3 py-1 border border-neutral-200 rounded-[4px] hover:text-[#fa541c] hover:border-[#fa541c]/30 text-neutral-500 bg-white hover:bg-[#fff2e8] transition-colors text-[13px] font-semibold cursor-pointer h-7"
@@ -229,9 +231,7 @@ export default function ProjectDetail({ project, onBack, onStart }: ProjectDetai
             <div className="flex flex-col gap-6 animate-in fade-in duration-300">
               <div className="bg-white rounded-[16px] shadow-sm p-8">
                 <h2 className="text-lg font-bold text-neutral-title mb-4">项目介绍</h2>
-                <p className="text-[14px] text-neutral-body leading-relaxed mb-6 whitespace-pre-wrap break-words">
-                  {project.introduction || project.desc}
-                </p>
+                <div className="mb-6"><ProjectIntroduction content={project.introduction || project.desc} /></div>
                 <div className="bg-[#fafafa] rounded-[12px] p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
                   {[
                     "掌握实战项目开发流程",
@@ -249,7 +249,7 @@ export default function ProjectDetail({ project, onBack, onStart }: ProjectDetai
           )}
 
           {/* Source Code Section */}
-          {activeTab === 'source' && (
+          {!hideSource && activeTab === 'source' && (
             <div className="bg-white rounded-[16px] shadow-sm flex overflow-hidden border border-neutral-border h-[700px] animate-in fade-in duration-300">
               <div className="w-64 border-r border-neutral-border flex flex-col bg-white shrink-0">
                 <div className="p-4 overflow-y-auto custom-scrollbar flex-1">

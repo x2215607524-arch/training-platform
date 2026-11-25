@@ -1,3 +1,4 @@
+import NetworkProjectWorkspace from '@/components/NetworkProjectWorkspace';
 import React, { useState, useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -359,7 +360,7 @@ export default function UserProjects() {
   }, []);
 
   // Initial projects data state
-  const [projectsList, setProjectsList] = useState([
+  const [projectsList, setProjectsList] = useState((sessionStorage.getItem('user-training-scene') === 'network' ? [{'title': '网络基础与拓扑入门', 'desc': '认识网络设备、端口与链路，使用仿真环境搭建基础网络拓扑。', 'image': 'https://picsum.photos/seed/proj1/400/225', 'participants': '0', 'favorites': 0, 'innovator': '网络实训教研组', 'type': '平台项目', 'difficulty': '中级', 'tags': ['网络仿真', '网络工程'], 'status': 'start'}, {'title': '交换机配置与 VLAN 实训', 'desc': '完成交换机端口配置、VLAN 划分与 Trunk 链路验证。', 'image': 'https://picsum.photos/seed/proj2/400/225', 'participants': '0', 'favorites': 0, 'innovator': '网络实训教研组', 'type': '平台项目', 'difficulty': '中级', 'tags': ['网络仿真', '网络工程'], 'status': 'start'}, {'title': '静态路由与跨网段通信', 'desc': '配置 IP 地址与静态路由，验证不同网段间的连通性。', 'image': 'https://picsum.photos/seed/proj3/400/225', 'participants': '0', 'favorites': 0, 'innovator': '网络实训教研组', 'type': '平台项目', 'difficulty': '中级', 'tags': ['网络仿真', '网络工程'], 'status': 'start'}, {'title': 'OSPF 动态路由实战', 'desc': '学习 OSPF 邻居建立、路由通告与链路切换。', 'image': 'https://picsum.photos/seed/proj4/400/225', 'participants': '0', 'favorites': 0, 'innovator': '网络实训教研组', 'type': '平台项目', 'difficulty': '中级', 'tags': ['网络仿真', '网络工程'], 'status': 'start'}, {'title': '网络安全与访问控制', 'desc': '配置访问控制策略，验证网络隔离与安全访问。', 'image': 'https://picsum.photos/seed/proj5/400/225', 'participants': '0', 'favorites': 0, 'innovator': '网络实训教研组', 'type': '平台项目', 'difficulty': '中级', 'tags': ['网络仿真', '网络工程'], 'status': 'start'}, {'title': '企业园区网络综合实训', 'desc': '规划企业园区网络，完成接入、汇聚与核心网络部署。', 'image': 'https://picsum.photos/seed/proj6/400/225', 'participants': '0', 'favorites': 0, 'innovator': '网络实训教研组', 'type': '平台项目', 'difficulty': '中级', 'tags': ['网络仿真', '网络工程'], 'status': 'start'}, {'title': '网络故障诊断与排查', 'desc': '通过连通性测试与设备状态分析定位网络故障。', 'image': 'https://picsum.photos/seed/proj7/400/225', 'participants': '0', 'favorites': 0, 'innovator': '网络实训教研组', 'type': '平台项目', 'difficulty': '中级', 'tags': ['网络仿真', '网络工程'], 'status': 'start'}, {'title': '虚拟网桥与网络互联', 'desc': '认识虚拟网桥，完成虚拟节点与外部网络互联。', 'image': 'https://picsum.photos/seed/proj8/400/225', 'participants': '0', 'favorites': 0, 'innovator': '网络实训教研组', 'type': '平台项目', 'difficulty': '中级', 'tags': ['网络仿真', '网络工程'], 'status': 'start'}] : [
     {
       title: "图像分类项目",
       desc: "基于CNN的图像分类实战，涵盖数据预处理、模型构建与训练。",
@@ -456,9 +457,9 @@ export default function UserProjects() {
       tags: ["数据分析", "机器学习"],
       status: "continue"
     }
-  ]);
+  ]));
 
-  const banners = [
+  const banners = sessionStorage.getItem('user-training-scene') === 'network' ? [{ title: "网络仿真综合实训", desc: "搭建网络拓扑，掌握网络配置与故障排查", color: "from-blue-600 to-indigo-800" }] : [
     { title: "2026 AI 创新挑战赛", desc: "丰厚奖金池，等你来战！", color: "from-blue-600 to-indigo-800" },
     { title: "大模型前沿探索营", desc: "掌握最新 LLM 核心技术", color: "from-[#fa541c] to-[#d4380d]" },
     { title: "计算机视觉实战课", desc: "从入门到精通 CV", color: "from-emerald-600 to-teal-800" }
@@ -537,6 +538,9 @@ export default function UserProjects() {
 
 
 
+  if (isEditingProject && sessionStorage.getItem('user-training-scene') === 'network') {
+    return <NetworkProjectWorkspace projectId={101} title="网络仿真实训" canEdit={false} workspaceLabel="网络仿真 · 在线实训" onBack={() => setIsEditingProject(false)} />;
+  }
   if (isEditingProject) {
     return <ProjectIDE projectTitle={resumeProject?.name}
       onBack={() => resumeProject ? navigate("/user/mylearning", { state: { historyTab: "projects" } }) : setIsEditingProject(false)} />;
@@ -545,6 +549,7 @@ export default function UserProjects() {
   if (selectedProject) {
     return (
       <ProjectDetail 
+        hideSource={sessionStorage.getItem('user-training-scene') === 'network' || selectedProject.environments?.some((environment: EnvConfig) => environment.type === '虚机') || selectedProject.environment?.type === '虚机' || selectedProject.tags?.includes('虚机')}
         project={selectedProject} 
         onBack={() => setSelectedProject(null)} 
         onStart={() => {

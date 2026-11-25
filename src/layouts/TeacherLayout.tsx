@@ -1,3 +1,4 @@
+import FloatingScrollArea from '@/components/FloatingScrollArea';
 import { useState, useRef, useEffect } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { GraduationCap, User, LayoutDashboard, ChevronDown, HelpCircle, FileText, LogOut, Settings } from "lucide-react";
@@ -35,7 +36,7 @@ export default function TeacherLayout() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f5f6f8]">
+    <div className={cn("flex flex-col bg-[#f5f6f8]", location.pathname === "/teacher" ? "h-dvh overflow-hidden" : "min-h-screen")}>
       {/* Dark Header */}
       <header className="h-14 bg-[#1f1f1f] text-white flex items-center justify-between px-4 flex-shrink-0 z-50">
         <div className="flex items-center gap-6 h-full">
@@ -153,12 +154,13 @@ export default function TeacherLayout() {
       {/* Main Content */}
       <div className="flex flex-1 min-h-0">
         <main className={cn(
-          "flex flex-col flex-1 overflow-auto bg-[#f5f6f8]",
+          "flex flex-col flex-1 min-w-0 bg-[#f5f6f8]",
+          location.pathname === "/teacher" ? "overflow-hidden !p-0" : "overflow-auto",
           (location.pathname.startsWith("/teacher/center") || 
            location.pathname.startsWith("/teacher/dataset") || 
            location.pathname.includes("/experiment/")) ? "p-0" : "p-6"
         )}>
-          <Outlet context={{ activeModule }} />
+          {location.pathname === "/teacher" ? <FloatingScrollArea><Outlet context={{ activeModule }} /></FloatingScrollArea> : <Outlet context={{ activeModule }} />}
         </main>
       </div>
     </div>
