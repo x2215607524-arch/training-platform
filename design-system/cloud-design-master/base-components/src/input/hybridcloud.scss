@@ -1,0 +1,7 @@
+.next-input.next-input-textarea textarea {
+  @include hybridcloud-scrollbar;
+}
+
+#password:-webkit-autofill, #username:-webkit-autofill {
+    -webkit-text-fill-color: var(--input-text-color) !important;
+}

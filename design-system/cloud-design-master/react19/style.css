@@ -1,0 +1,335 @@
+.cloud19-button,
+.cloud19-input {
+  font: 14px/1.5 Arial, 'PingFang SC', sans-serif;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 6px 12px;
+  background: white;
+  color: #333;
+}
+.cloud19-button {
+  cursor: pointer;
+}
+.cloud19-button.primary {
+  background: #ff6a00;
+  border-color: #ff6a00;
+  color: white;
+}
+.cloud19-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.cloud19-button:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+.cloud19-button.small {
+  font-size: 12px;
+  padding: 3px 8px;
+}
+.cloud19-button.large {
+  padding: 10px 20px;
+}
+.cloud19-input:focus-visible,
+.cloud19-button:focus-visible {
+  outline: 2px solid #ff6a00;
+  outline-offset: 2px;
+}
+.cloud19-group {
+  display: flex;
+  gap: 8px;
+}
+.cloud19-table-wrap {
+  overflow: auto;
+}
+.cloud19-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: #333;
+}
+.cloud19-table th {
+  background: #f5f5f5;
+  text-align: left;
+  font-weight: 600;
+}
+.cloud19-table th,
+.cloud19-table td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+}
+.cloud19-table.bordered :is(th, td) {
+  border: 1px solid #eee;
+}
+.cloud19-table tbody tr:hover {
+  background: #fafafa;
+}
+.cloud19-table th button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.cloud19-empty {
+  text-align: center;
+  padding: 24px;
+}
+.cloud19-dialog {
+  position: fixed;
+  inset: 0;
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  max-height: 80vh;
+  margin: auto;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 0;
+  background: white;
+  color: #333;
+  font: 14px/1.5 Arial, sans-serif;
+  box-shadow: 0 12px 40px #0003;
+}
+.cloud19-dialog::backdrop {
+  background: #0006;
+}
+.cloud19-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid #eee;
+}
+.cloud19-dialog h2 {
+  font-size: 16px;
+  margin: 0;
+}
+.cloud19-dialog header button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: 20px;
+}
+.cloud19-dialog section {
+  padding: 24px;
+  overflow: auto;
+  max-height: 50vh;
+}
+.cloud19-dialog footer {
+  padding: 16px 24px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid #eee;
+}
+.cloud19-card {
+  border: 1px solid #eee;
+  border-radius: 4px;
+}
+.cloud19-card > header {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eee;
+  font-weight: 600;
+}
+.cloud19-card > section {
+  padding: 16px;
+}
+.cloud19-tag {
+  display: inline-flex;
+  gap: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+.cloud19-advanced-scroll {
+  overflow: auto;
+  position: relative;
+  margin-top: 12px;
+}
+.cloud19-advanced-scroll th {
+  position: sticky;
+  top: 0;
+}
+.cloud19-resize {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.cloud19-resize:hover {
+  background: #ff6a0066;
+}
+.cloud19-check {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.cloud19-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #aaa;
+  border: 0;
+  border-radius: 16px;
+  color: white;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.cloud19-switch.is-on {
+  background: #ff6a00;
+}
+.cloud19-switch > span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+}
+.cloud19-form-item {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  margin: 16px 0;
+}
+.cloud19-form-item > label {
+  padding-top: 6px;
+}
+.cloud19-error {
+  color: #d93026;
+  font-size: 12px;
+}
+.cloud19-muted {
+  font-size: 12px;
+  color: #666;
+}
+.cloud19-upload {
+  display: block;
+  padding: 12px;
+  border: 1px dashed #ccc;
+  border-radius: 4px;
+}
+.cloud19-calendar {
+  max-width: 360px;
+}
+.cloud19-calendar > div {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.cloud19-calendar button[aria-selected='true'] {
+  background: #ff6a00;
+  color: white;
+}
+.cloud19-tree {
+  list-style: none;
+  padding-left: 16px;
+}
+.cloud19-tree > li {
+  margin: 6px 0;
+}
+.cloud19-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+}
+.cloud19-menu button {
+  padding: 8px 12px;
+  border: 0;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+}
+.cloud19-menu .is-selected {
+  background: #fff3e8;
+  color: #ff6a00;
+}
+.cloud19-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #eee;
+}
+.cloud19-skeleton {
+  height: 18px;
+  background: #eee;
+  margin: 8px 0;
+  border-radius: 4px;
+}
+.cloud19-shell > main {
+  padding: 24px;
+}
+.cloud19-popup {
+  z-index: 10000;
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: 200px;
+  overflow: auto;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 12px;
+  box-shadow: 0 4px 16px #0002;
+  color: #333;
+}
+.cloud19-popup-trigger {
+  display: inline-block;
+}
+.cloud19-overlay {
+  position: fixed;
+  inset: 0;
+  background: #0006;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+}
+.cloud19-drawer {
+  inset: 0 0 0 auto;
+  margin: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+.cloud19-drawer.left {
+  inset: 0 auto 0 0;
+}
+.cloud19-message {
+  padding: 12px 16px;
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  display: flex;
+  gap: 12px;
+  color: #333;
+}
+.cloud19-message.error {
+  border-color: #d93026;
+}
+.cloud19-message.success {
+  border-color: #159957;
+}
+.cloud19-toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20000;
+}
+.cloud19-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.cloud19-dialog > header,
+.cloud19-dialog > footer {
+  flex-shrink: 0;
+}
+.cloud19-dialog > section {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+@media (max-width: 500px) {
+  .cloud19-form-item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+.cloud19-date{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px}.cloud19-date .cloud19-error{width:100%}.cloud19-calendar>div[role=grid]{display:grid;grid-template-columns:repeat(7,1fr)}.cloud19-calendar>.cloud19-group{display:flex}.cloud19-upload.is-drag{padding:24px;min-height:100px;background:#fafafa}.cloud19-upload-wrap li{margin:6px 0;display:flex;gap:8px;align-items:center}.cloud19-tree input{accent-color:#ff6a00}.cloud19-page-header{padding:20px 24px;border-bottom:1px solid #eee}.cloud19-console-menu{padding:0 8px;list-style:none}.cloud19-console-menu button{padding:10px 12px;width:100%;text-align:left;border:0;background:transparent;cursor:pointer}.cloud19-console-menu [aria-current=page]{background:#fff3e8;color:#d95100}.cloud19-app-layout>aside{border-right:1px solid #eee}.cloud19-animate-item{min-width:0}

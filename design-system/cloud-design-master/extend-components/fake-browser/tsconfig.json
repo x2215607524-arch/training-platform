@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@alicloudfe/components-fake-browser": ["./src"],
+      "@alicloudfe/components-fake-browser/": ["./src/"]
+    }
+  }
+}

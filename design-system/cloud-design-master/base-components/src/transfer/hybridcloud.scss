@@ -1,0 +1,11 @@
+// 混合云主题滚动条覆盖
+.#{$css-prefix}transfer {
+  &#{&} &-panel-list {
+    @include hybridcloud-scrollbar;
+  }
+
+  &-no-data {
+    color: var(--color-fill1-6, #848484);
+    font-size: var(--font-size-body-1, 12px);
+  }
+}

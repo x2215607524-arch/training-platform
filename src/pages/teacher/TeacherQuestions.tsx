@@ -1,9 +1,14 @@
+import { Tab as CloudTab } from '../../../design-system/cloud-design-master/react19/Navigation';
+import { QuestionDropdown, QuestionInput, QuestionTextArea, QuestionSelect as FormSelect, QuestionButton, QuestionConfigSelect } from '@/components/cloud-design/QuestionFormControls';
+import { createPortal } from 'react-dom';
+import CloudTable, { type CloudColumn } from '@/components/cloud-design/CloudTable';
+import AdvancedQuestionFilter, { questionFilterFields, type QuestionFilters } from '@/components/cloud-design/AdvancedQuestionFilter';
+import '@/styles/teacher-questions.css';
 import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Edit, Plus, Upload, Globe, Search, Brain, HelpCircle, ChevronDown, ChevronUp, Trash2, X, ChevronLeft, ArrowLeft, Send, MessageSquare, Database, Sparkles, Check, Info, Layers, Loader2, Copy, XCircle, CheckCircle2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { CustomSelect } from './TeacherProjects';
 
 
 // Helper component for Rich Text Editor (Edit / Preview)
@@ -35,13 +40,13 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       <div className="flex items-center justify-between bg-neutral-50 px-4 py-2 border-b border-neutral-200">
         <div className="flex items-center gap-2">
           {isCollapsible && (
-            <button 
+            <QuestionButton
               type="button" 
               onClick={() => setIsCollapsed(!isCollapsed)}
               className="text-neutral-400 hover:text-neutral-600 p-0.5"
             >
               {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-            </button>
+            </QuestionButton>
           )}
           <span className="text-[13px] font-bold text-neutral-800 flex items-center">
             {required && <span className="text-[#fa541c] mr-1">*</span>}
@@ -50,30 +55,30 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
         </div>
         <div className="flex items-center gap-2">
           {onDelete && (
-            <button 
+            <QuestionButton
               type="button" 
               onClick={onDelete}
               className="text-neutral-400 hover:text-red-500 hover:bg-red-50 p-1 rounded transition-colors mr-2"
               title="删除"
             >
               <Trash2 className="w-3.5 h-3.5" />
-            </button>
+            </QuestionButton>
           )}
           <div className="flex bg-neutral-200/60 p-0.5 rounded text-[11px] font-medium">
-            <button
+            <QuestionButton
               type="button"
               onClick={() => setTab('edit')}
               className={cn("px-2.5 py-0.5 rounded-sm transition-colors", tab === 'edit' ? "bg-white text-neutral-800 shadow-sm" : "text-neutral-500 hover:text-neutral-700")}
             >
               编辑
-            </button>
-            <button
+            </QuestionButton>
+            <QuestionButton
               type="button"
               onClick={() => setTab('preview')}
               className={cn("px-2.5 py-0.5 rounded-sm transition-colors", tab === 'preview' ? "bg-white text-neutral-800 shadow-sm" : "text-neutral-500 hover:text-neutral-700")}
             >
               预览
-            </button>
+            </QuestionButton>
           </div>
         </div>
       </div>
@@ -85,20 +90,20 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
             <div>
               {/* Toolbar */}
               <div className="flex flex-wrap items-center gap-3.5 px-3 py-1.5 border-b border-neutral-100 bg-neutral-50/20 text-neutral-400">
-                <button type="button" className="font-serif font-black hover:text-neutral-700 text-xs transition-colors">H</button>
-                <button type="button" className="font-bold hover:text-neutral-700 text-xs transition-colors">B</button>
-                <button type="button" className="italic hover:text-neutral-700 text-xs transition-colors">I</button>
-                <button type="button" className="line-through hover:text-neutral-700 text-xs transition-colors">S</button>
+                <QuestionButton type="button" className="font-serif font-black hover:text-neutral-700 text-xs transition-colors">H</QuestionButton>
+                <QuestionButton type="button" className="font-bold hover:text-neutral-700 text-xs transition-colors">B</QuestionButton>
+                <QuestionButton type="button" className="italic hover:text-neutral-700 text-xs transition-colors">I</QuestionButton>
+                <QuestionButton type="button" className="line-through hover:text-neutral-700 text-xs transition-colors">S</QuestionButton>
                 <div className="w-[1px] h-3.5 bg-neutral-200"></div>
-                <button type="button" className="hover:text-neutral-700 text-[11px] transition-colors">🔗</button>
-                <button type="button" className="hover:text-neutral-700 text-[11px] transition-colors">”</button>
-                <button type="button" className="hover:text-neutral-700 text-[11px] transition-colors">&lt;/&gt;</button>
+                <QuestionButton type="button" className="hover:text-neutral-700 text-[11px] transition-colors">🔗</QuestionButton>
+                <QuestionButton type="button" className="hover:text-neutral-700 text-[11px] transition-colors">”</QuestionButton>
+                <QuestionButton type="button" className="hover:text-neutral-700 text-[11px] transition-colors">&lt;/&gt;</QuestionButton>
                 <div className="w-[1px] h-3.5 bg-neutral-200"></div>
-                <button type="button" className="hover:text-neutral-700 text-[11px] transition-colors">📋</button>
-                <button type="button" className="hover:text-neutral-700 text-[11px] transition-colors">🔢</button>
-                <button type="button" className="hover:text-neutral-700 text-[11px] transition-colors">☑️</button>
+                <QuestionButton type="button" className="hover:text-neutral-700 text-[11px] transition-colors">📋</QuestionButton>
+                <QuestionButton type="button" className="hover:text-neutral-700 text-[11px] transition-colors">🔢</QuestionButton>
+                <QuestionButton type="button" className="hover:text-neutral-700 text-[11px] transition-colors">☑️</QuestionButton>
               </div>
-              <textarea
+              <QuestionTextArea
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder || "请输入内容..."}
@@ -355,6 +360,8 @@ const parseSubnet = (subnetStr: string) => {
 };
 
 export default function TeacherQuestions() {
+
+
   const location = useLocation();
   const [selectedQuestions, setSelectedQuestions] = useState<number[]>([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -365,6 +372,9 @@ export default function TeacherQuestions() {
   const [viewingQuestion, setViewingQuestion] = useState<any | null>(null);
   const [editingQuestion, setEditingQuestion] = useState<any | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [questionSearchField,setQuestionSearchField]=useState('all');
+  const [questionTableVersion,setQuestionTableVersion]=useState(0);
+  const [advancedFilters,setAdvancedFilters]=useState<QuestionFilters>({});
   const [checkpointQuestion, setCheckpointQuestion] = useState<any | null>(null);
   const [isCheckpointsModalOpen, setIsCheckpointsModalOpen] = useState(false);
   const [editingCheckpoint, setEditingCheckpoint] = useState<any | null>(null);
@@ -389,6 +399,7 @@ export default function TeacherQuestions() {
   const [applyPublicRange, setApplyPublicRange] = useState<'租户' | '平台'>('租户');
   const [applyPublicReason, setApplyPublicReason] = useState('');
   const [isApplyingPublic, setIsApplyingPublic] = useState(false);
+  const [questionMenuPosition,setQuestionMenuPosition]=useState({left:0,top:0,maxHeight:300});
   const [activeDropdownId, setActiveDropdownId] = useState<number | null>(null);
   const [isBatchPublicOpen, setIsBatchPublicOpen] = useState(false);
 
@@ -397,6 +408,13 @@ export default function TeacherQuestions() {
   const [questionToOffShelf, setQuestionToOffShelf] = useState<any | null>(null);
   const [offShelfReason, setOffShelfReason] = useState('');
 
+  React.useEffect(()=>{
+    const close=()=>setActiveDropdownId(null);
+    const scroll=(event:Event)=>{if(!(event.target instanceof Element)||!event.target.closest('[role="menu"]'))close()};
+    const key=(event:KeyboardEvent)=>{if(event.key==='Escape')close()};
+    window.addEventListener('scroll',scroll,true);window.addEventListener('resize',close);window.addEventListener('keydown',key);
+    return()=>{window.removeEventListener('scroll',scroll,true);window.removeEventListener('resize',close);window.removeEventListener('keydown',key)};
+  },[]);
   // Click outside to close dropdowns
   React.useEffect(() => {
     const handleOutsideClick = () => {
@@ -937,11 +955,37 @@ export default function TeacherQuestions() {
       auditStatus: '未审核',
       shixunDatasets: ['mnist_train.bin', 'mnist_test.bin'],
       datasetSyncStatuses: { 'mnist_train.bin': '同步失败', 'mnist_test.bin': '同步成功' } as Record<string, DatasetSyncStatus>,
-    }
+    },
+    ...Array.from({ length: 44 }, (_, index) => {
+      const topics = ['机器学习', '深度学习', '自然语言处理', '计算机视觉', '智能体', '数据分析', '模型评估', '提示词工程', '知识图谱', '模型部署', '数据预处理'];
+      const topic = topics[index % topics.length];
+      const type = ['单选题', '多选题', '判断题', '填空题'][Math.floor(index / topics.length)];
+      const prompts = [
+        `${topic}任务中，训练集与测试集的主要作用是什么？`,
+        `以下哪些方法可以提升${topic}任务的效果？`,
+        `${topic}任务的模型效果只需通过训练集评估。`,
+        `${topic}任务中，用于调整模型参数的数据集称为__________。`,
+      ];
+      return {
+        id: index + 7,
+        name: prompts[Math.floor(index / topics.length)],
+        bank: '人工智能通识D-uni',
+        type,
+        status: index % 5 === 0 ? '停用' : '启用',
+        source: index % 2 === 0 ? '人工出题' : '人工智能',
+        difficulty: ['容易', '较易', '中等', '困难'][index % 4],
+        tags: topic,
+        grading: '自动评分',
+        creator: index % 2 === 0 ? '张老师' : 'Momodel',
+        updateTime: `2026/11/${String(index % 28 + 1).padStart(2, '0')} ${String(9 + index % 9).padStart(2, '0')}:${String(index % 60).padStart(2, '0')}`,
+        scope: ['私有', '租户', '平台'][index % 3],
+        auditStatus: index % 4 === 0 ? '未审核' : '已通过',
+      };
+    })
   ]);
 
   const filteredQuestions = questionsList.filter(q => 
-    q.name.toLowerCase().includes(searchQuery.toLowerCase())
+    (questionSearchField==='all'?Object.values(q).some(value=>String(value??'').toLowerCase().includes(searchQuery.toLowerCase())):String(q[questionSearchField]??'').toLowerCase().includes(searchQuery.toLowerCase())) && questionFilterFields.every(([key])=>!advancedFilters[key]||(key==='tags'?String(q.tags??'').split(/[,，]/).some(tag=>tag.trim()===advancedFilters[key]):String((q as any)[key]??'')===advancedFilters[key]))
   );
 
   const toggleSelectAll = (checked: boolean) => {
@@ -1485,122 +1529,11 @@ export default function TeacherQuestions() {
   const questionTypes = ['单选题', '多选题', '判断题', '填空题', '简答题', '实训题'];
   const filteredTags = tags.filter(tag => tag.toLowerCase().includes(searchTagQuery.toLowerCase()));
 
-  return (
-    <div className="space-y-4">
-      {view === 'list' ? (
-        <>
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-4 gap-4">
-            <div className="flex items-end gap-4">
-              <h1 className="text-xl font-bold text-neutral-900">试题管理</h1>
-              <p className="text-sm text-neutral-500 mb-0.5">新建试题、仅展示公开或您个人题库内试题，试题“启用”后可用于组卷</p>
-            </div>
-          </div>
-
-          {/* Table and Toolbar unified module */}
-          <div className="bg-white rounded border border-neutral-border overflow-hidden">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-6 py-4 border-b border-neutral-border/50">
-              <div className="flex items-center gap-3">
-                <div className="relative w-72">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
-                  <input
-                    type="text"
-                    placeholder="请输入要搜索的内容"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-9 pr-4 py-2 w-full bg-white border border-neutral-border rounded-full text-sm focus:outline-none focus:border-[#fa541c] focus:ring-1 focus:ring-[#fa541c] text-neutral-800 transition-all placeholder:text-neutral-400"
-                  />
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 w-full md:w-auto md:justify-end">
-                <Button onClick={() => setIsCreateModalOpen(true)} className="bg-[#fa541c] hover:bg-[#e84a15] text-white flex items-center gap-1 shadow-sm h-9 px-4 rounded-[4px] text-xs font-semibold cursor-pointer border-0">
-                  <Plus className="w-3.5 h-3.5" /> 新建试题
-                </Button>
-                <Button onClick={() => setView('ai')} variant="outline" className="flex items-center h-9 px-4 border-[#fa541c] text-[#fa541c] hover:bg-[#fff2e8] bg-white rounded-[4px] text-xs font-medium cursor-pointer shadow-sm">
-                  智能出题
-                </Button>
-                <Button onClick={() => setIsBankListModalOpen(true)} variant="outline" className="flex items-center h-9 px-4 border-neutral-200 text-neutral-600 hover:text-[#fa541c] hover:border-[#fa541c] hover:bg-[#fff2e8]/30 transition-all cursor-pointer bg-white rounded-[4px] text-xs font-medium shadow-sm">
-                  题库管理
-                </Button>
-                <Button onClick={() => setIsImportModalOpen(true)} variant="outline" className="flex items-center h-9 px-4 border-neutral-200 text-neutral-600 hover:text-[#fa541c] hover:border-[#fa541c] hover:bg-[#fff2e8]/30 transition-all cursor-pointer bg-white rounded-[4px] text-xs font-medium shadow-sm">
-                  导入
-                </Button>
-                <Button onClick={() => setIsBatchPublicOpen(true)} variant="outline" className="flex items-center h-9 px-4 border-neutral-200 text-neutral-600 hover:text-[#fa541c] hover:border-[#fa541c] hover:bg-[#fff2e8]/30 transition-all cursor-pointer bg-white rounded-[4px] text-xs font-medium shadow-sm">
-                  批量公开
-                </Button>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse whitespace-nowrap">
-                <thead>
-                  <tr className="border-b border-neutral-border/50 bg-neutral-50/50 text-[13px] text-neutral-600">
-                    <th className="pl-6 pr-3 py-3.5 font-medium w-12 text-left">
-                      <button 
-                        type="button"
-                        onClick={() => toggleSelectAll(selectedQuestions.length !== filteredQuestions.length || filteredQuestions.length === 0)}
-                        className={cn(
-                          "w-4 h-4 rounded border flex items-center justify-center transition-all cursor-pointer",
-                          selectedQuestions.length === filteredQuestions.length && filteredQuestions.length > 0
-                            ? "bg-[#fa541c] border-[#fa541c] text-white"
-                            : "border-neutral-300 hover:border-[#fa541c] bg-white"
-                        )}
-                      >
-                        {selectedQuestions.length === filteredQuestions.length && filteredQuestions.length > 0 && <span className="text-[10px] font-bold">✓</span>}
-                      </button>
-                    </th>
-                    <th className="px-3 py-3.5 font-medium text-left">试题名称</th>
-                    <th className="px-3 py-3.5 font-medium text-left">
-                      <div className="flex items-center gap-1.5">所属题库 <ChevronDown className="w-3.5 h-3.5 text-neutral-400" /></div>
-                    </th>
-                    <th className="px-3 py-3.5 font-medium text-left">
-                      <div className="flex items-center gap-1.5">题型 <ChevronDown className="w-3.5 h-3.5 text-neutral-400" /></div>
-                    </th>
-                    <th className="px-3 py-3.5 font-medium text-left">
-                      <div className="flex items-center gap-1.5">状态 <HelpCircle className="w-3.5 h-3.5 text-neutral-400" /> <ChevronDown className="w-3.5 h-3.5 text-neutral-400" /></div>
-                    </th>
-                    <th className="px-3 py-3.5 font-medium text-left">来源</th>
-                    <th className="px-3 py-3.5 font-medium text-left">难度</th>
-                    <th className="px-3 py-3.5 font-medium text-left">
-                      <div className="flex items-center gap-1.5">标签 <ChevronDown className="w-3.5 h-3.5 text-neutral-400" /></div>
-                    </th>
-                    <th className="px-3 py-3.5 font-medium text-left">创建人</th>
-                    <th className="px-3 py-3.5 font-medium text-left">
-                      <div className="flex items-center gap-1.5">更新时间 <ChevronDown className="w-3.5 h-3.5 text-neutral-400" /></div>
-                    </th>
-                    <th className="px-3 py-3.5 font-medium text-left">
-                      <div className="flex items-center gap-1.5">试题范围 <HelpCircle className="w-3.5 h-3.5 text-neutral-400" /> <ChevronDown className="w-3.5 h-3.5 text-neutral-400" /></div>
-                    </th>
-                    <th className="px-3 py-3.5 font-medium text-left">
-                      <div className="flex items-center gap-1.5">审核状态 <ChevronDown className="w-3.5 h-3.5 text-neutral-400" /></div>
-                    </th>
-                    <th className="pl-3 pr-6 py-3.5 font-medium text-left">操作</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredQuestions.map((q, index) => (
-                    <tr key={q.id} className={cn("border-b border-neutral-100 hover:bg-neutral-50/30 transition-colors group text-[13px]", index === filteredQuestions.length - 1 && "border-b-0")}>
-                      <td className="pl-6 pr-3 py-3 text-left">
-                        <button 
-                          type="button"
-                          onClick={() => toggleSelect(q.id)}
-                          className={cn(
-                            "w-4 h-4 rounded border flex items-center justify-center transition-all cursor-pointer",
-                            selectedQuestions.includes(q.id)
-                              ? "bg-[#fa541c] border-[#fa541c] text-white"
-                              : "border-neutral-300 hover:border-[#fa541c] bg-white"
-                          )}
-                        >
-                          {selectedQuestions.includes(q.id) && <span className="text-[10px] font-bold">✓</span>}
-                        </button>
-                      </td>
-                      <td className="px-3 py-3">
-                        <div className="text-neutral-800 max-w-[160px] truncate" title={q.name}>{q.name}</div>
-                      </td>
-                      <td className="px-3 py-3 text-neutral-600">
-                        <div className="max-w-[130px] truncate" title={q.bank}>{q.bank}</div>
-                      </td>
-                      <td className="px-3 py-3 text-neutral-800">{q.type}</td>
-                      <td className="px-3 py-3">
+  const questionColumns: CloudColumn<(typeof questionsList)[number]>[] = [{key:'name',title:'试题名称',width:300,render:(q)=>{const index=filteredQuestions.findIndex(item=>item.id===q.id);return <>
+                        <div className="text-neutral-800 w-full truncate" title={q.name}>{q.name}</div>
+                      </>}},{key:'bank',title:'所属题库',width:200,filterOptions:Array.from(new Set(questionsList.map(q=>String(q.bank)))).map(value=>({label:String(value),value:String(value)})),render:(q)=>{const index=filteredQuestions.findIndex(item=>item.id===q.id);return <>
+                        <div className="w-full truncate" title={q.bank}>{q.bank}</div>
+                      </>}},{key:'type',title:'题型',width:120,filterOptions:Array.from(new Set(questionsList.map(q=>String(q.type)))).map(value=>({label:String(value),value:String(value)})),render:(q)=>{const index=filteredQuestions.findIndex(item=>item.id===q.id);return <>{q.type}</>}},{key:'status',title:'状态',width:110,filterOptions:Array.from(new Set(questionsList.map(q=>String(q.status)))).map(value=>({label:String(value),value:String(value)})),render:(q)=>{const index=filteredQuestions.findIndex(item=>item.id===q.id);return <>
                         <span className={cn(
                           "px-2 py-0.5 text-[12px] rounded border font-medium", 
                           q.status === '启用' ? "bg-green-50 text-green-600 border-green-200" : 
@@ -1611,15 +1544,12 @@ export default function TeacherQuestions() {
                         )}>
                           {q.status}
                         </span>
-                      </td>
-                      <td className="px-3 py-3 text-neutral-600">{q.source}</td>
-                      <td className="px-3 py-3 text-neutral-600">{q.difficulty}</td>
-                      <td className="px-3 py-3 text-neutral-600">
+                      </>}},{key:'source',title:'来源',width:130,render:(q)=>{const index=filteredQuestions.findIndex(item=>item.id===q.id);return <>{q.source}</>}},{key:'difficulty',title:'难度',width:100,filterOptions:Array.from(new Set(questionsList.map(q=>String(q.difficulty)))).map(value=>({label:String(value),value:String(value)})),render:(q)=>{const index=filteredQuestions.findIndex(item=>item.id===q.id);return <>{q.difficulty}</>}},{key:'tags',title:'标签',width:180,
+                        filterOptions:Array.from(new Set<string>(questionsList.flatMap(q=>String(q.tags||'').split(/[,，]/).map(tag=>tag.trim()).filter(tag=>!!tag&&tag!=='-')))).map(tag=>({label:tag,value:tag})),
+                        filterMatch:(selected,q)=>String(q.tags||'').split(/[,，]/).some(tag=>selected.includes(tag.trim())),
+                        render:(q)=>{const index=filteredQuestions.findIndex(item=>item.id===q.id);return <>
                         <div className="max-w-[100px] truncate" title={q.tags || '-'}>{q.tags || '-'}</div>
-                      </td>
-                      <td className="px-3 py-3 text-neutral-600">{q.creator}</td>
-                      <td className="px-3 py-3 text-neutral-500 text-[12px]">{q.updateTime}</td>
-                      <td className="px-3 py-3">
+                      </>}},{key:'creator',title:'创建人',width:110,render:(q)=>{const index=filteredQuestions.findIndex(item=>item.id===q.id);return <>{q.creator}</>}},{key:'updateTime',title:'更新时间',width:170,sortable:true,render:(q)=>{const index=filteredQuestions.findIndex(item=>item.id===q.id);return <>{q.updateTime}</>}},{key:'scope',title:'试题范围',width:120,filterOptions:Array.from(new Set(questionsList.map(q=>String(q.scope)))).map(value=>({label:String(value),value:String(value)})),render:(q)=>{const index=filteredQuestions.findIndex(item=>item.id===q.id);return <>
                         {q.scope === '私有' && (
                           <span className="px-2 py-0.5 bg-neutral-50 border border-neutral-200 rounded text-[12px] text-neutral-600">私有</span>
                         )}
@@ -1632,8 +1562,7 @@ export default function TeacherQuestions() {
                         {!['私有', '租户', '平台'].includes(q.scope) && (
                           <span className="px-2 py-0.5 bg-[#fff2e8] border border-[#ffbb96] rounded text-[12px] text-[#fa541c]">{q.scope}</span>
                         )}
-                      </td>
-                      <td className="px-3 py-3 font-medium">
+                      </>}},{key:'auditStatus',title:'审核状态',width:120,filterOptions:Array.from(new Set(questionsList.map(q=>String(q.auditStatus)))).map(value=>({label:String(value),value:String(value)})),render:(q)=>{const index=filteredQuestions.findIndex(item=>item.id===q.id);return <>
                         {q.auditStatus === '已通过' ? (
                           <span className="text-green-600">已通过</span>
                         ) : q.auditStatus === '未审核' ? (
@@ -1641,8 +1570,7 @@ export default function TeacherQuestions() {
                         ) : (
                           <span className="text-neutral-500">{q.auditStatus}</span>
                         )}
-                      </td>
-                      <td className="pl-3 pr-6 py-3">
+                      </>}},{key:'actions',title:'操作',width:180,fixed:'right',render:(q)=>{const index=filteredQuestions.findIndex(item=>item.id===q.id);return <>
                         <div className="flex items-center gap-2.5">
                           {(() => {
                             // Gather all available actions for this row
@@ -1709,6 +1637,16 @@ export default function TeacherQuestions() {
                                       type="button"
                                       onClick={(e) => {
                                         e.stopPropagation();
+                                        const rect=e.currentTarget.getBoundingClientRect();
+                                        const height=dropdownActions.length*30+10;
+                                        const tableBounds=e.currentTarget.closest('.cty-scroll')?.getBoundingClientRect();
+                                        const topBoundary=Math.max(8,tableBounds?.top??8);
+                                        const bottomBoundary=Math.min(window.innerHeight-8,tableBounds?.bottom??window.innerHeight-8);
+                                        const spaceBelow=bottomBoundary-rect.bottom-6;
+                                        const spaceAbove=rect.top-topBoundary-6;
+                                        const openAbove=spaceBelow<height&&spaceAbove>spaceBelow;
+                                        const menuHeight=Math.min(height,Math.max(0,openAbove?spaceAbove:spaceBelow));
+                                        setQuestionMenuPosition({left:Math.max(8,Math.min(rect.right-112,window.innerWidth-120)),top:openAbove?Math.max(topBoundary,rect.top-menuHeight-6):rect.bottom+6,maxHeight:menuHeight});
                                         setActiveDropdownId(activeDropdownId === q.id ? null : q.id);
                                       }}
                                       className="text-[#fa541c] hover:text-[#e84a15] transition-colors cursor-pointer bg-transparent border-0 p-0 flex items-center gap-0.5 text-xs font-semibold whitespace-nowrap"
@@ -1717,14 +1655,10 @@ export default function TeacherQuestions() {
                                       <ChevronDown className={cn("w-3 h-3 transition-transform duration-200 text-neutral-405", activeDropdownId === q.id && "rotate-180")} />
                                     </button>
                                     
-                                    {activeDropdownId === q.id && (
-                                      <div 
-                                        className={cn(
-                                          "absolute right-0 w-20 bg-white border border-neutral-200 rounded-[4px] shadow-lg z-[60] overflow-hidden py-1 animate-in fade-in duration-150",
-                                          isLastFew 
-                                            ? "bottom-full mb-1.5 slide-in-from-bottom-1" 
-                                            : "top-full mt-1.5 slide-in-from-top-1"
-                                        )}
+                                    {activeDropdownId === q.id && createPortal(
+                                      <div role="menu" aria-label={`${q.name}更多操作`}
+                                        style={{position:'fixed',...questionMenuPosition,width:112,maxHeight:questionMenuPosition.maxHeight,overflowY:'auto',zIndex:200}}
+                                        className="bg-white border border-neutral-200 rounded-[4px] shadow-lg py-1"
                                         onClick={(e) => e.stopPropagation()}
                                       >
                                         {dropdownActions.map((act) => (
@@ -1740,7 +1674,7 @@ export default function TeacherQuestions() {
                                             {act.label}
                                           </button>
                                         ))}
-                                      </div>
+                                      </div>, document.body
                                     )}
                                   </div>
                                 )}
@@ -1748,27 +1682,45 @@ export default function TeacherQuestions() {
                             );
                           })()}
                         </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </>}}];
+  return (
+    <div className={cn("teacher-questions space-y-4", view === 'list' && "question-list-viewport")}>
+      {view === 'list' ? (
+        <>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-4 gap-4">
+            <div className="question-page-heading flex items-end gap-4">
+              <h1 className="text-xl font-bold text-neutral-900">试题管理</h1>
+              <p className="text-sm text-neutral-500 mb-0.5">新建试题、仅展示公开或您个人题库内试题，试题“启用”后可用于组卷</p>
             </div>
-            
-            {/* Pagination */}
-            <div className="flex items-center justify-end px-6 py-4 gap-4 border-t border-neutral-border/30">
-              <span className="text-[13px] text-neutral-500">共 {filteredQuestions.length} 条</span>
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" className="h-7 w-7 p-0 rounded-sm" disabled>&lt;</Button>
-                <Button variant="outline" size="sm" className="h-7 w-7 p-0 rounded-sm bg-[#fa541c] text-white border-[#fa541c]">1</Button>
-                <Button variant="outline" size="sm" className="h-7 w-7 p-0 rounded-sm">&gt;</Button>
+            <div className="flex items-center gap-2 shrink-0">
+                <Button onClick={() => setView('ai')} variant="outline" className="flex items-center h-9 px-4 border-[#fa541c] text-[#fa541c] hover:bg-[#fff2e8] bg-white rounded-[4px] text-xs font-medium cursor-pointer shadow-sm">
+                  智能出题
+                </Button>
+                <Button onClick={() => setIsCreateModalOpen(true)} className="bg-[#fa541c] hover:bg-[#e84a15] text-white flex items-center gap-1 shadow-sm h-9 px-4 rounded-[4px] text-xs font-semibold cursor-pointer border-0">
+                  <Plus className="w-3.5 h-3.5" /> 新建试题
+                </Button>
+            </div>
+          </div>
+
+          {/* Table and Toolbar unified module */}
+          <div className="question-business-module bg-white rounded border border-neutral-border overflow-hidden">
+            <div className="question-toolbar flex flex-col md:flex-row items-center justify-between gap-4 px-6 py-4 border-b border-neutral-border/50">
+              <div className="flex flex-wrap items-center gap-2 w-full md:w-auto md:justify-end">
+
+                <Button onClick={() => setIsBatchPublicOpen(true)} variant="outline" className="flex items-center h-9 px-4 border-neutral-200 text-neutral-600 hover:text-[#fa541c] hover:border-[#fa541c] hover:bg-[#fff2e8]/30 transition-all cursor-pointer bg-white rounded-[4px] text-xs font-medium shadow-sm">
+                  批量公开
+                </Button>
+
+                <Button onClick={() => setIsBankListModalOpen(true)} variant="outline" className="flex items-center h-9 px-4 border-neutral-200 text-neutral-600 hover:text-[#fa541c] hover:border-[#fa541c] hover:bg-[#fff2e8]/30 transition-all cursor-pointer bg-white rounded-[4px] text-xs font-medium shadow-sm">
+                  题库管理
+                </Button>
+
+
               </div>
-              <select className="text-[13px] border border-neutral-200 rounded-sm px-2 py-1 focus:outline-none focus:border-[#fa541c] text-neutral-600">
-                <option>10 条/页</option>
-                <option>20 条/页</option>
-                <option>50 条/页</option>
-              </select>
+
+            <AdvancedQuestionFilter onImport={()=>setIsImportModalOpen(true)} onFieldChange={setQuestionSearchField} rows={questionsList} value={advancedFilters} onChange={setAdvancedFilters} search={searchQuery} onSearch={setSearchQuery} onRefresh={()=>{setSearchQuery('');setAdvancedFilters({});setSelectedQuestions([]);setQuestionTableVersion(v=>v+1)}}/>
             </div>
+            <CloudTable key={questionTableVersion} actions={[]} moreActions={[]} caption="试题列表" searchable={false} columns={questionColumns} dataSource={filteredQuestions} rowKey={q=>q.id} selectedRowKeys={selectedQuestions} onSelectionChange={keys=>setSelectedQuestions(keys as number[])} pagination={{defaultPageSize:30,pageSizeOptions:[20,30,50,100]}} />
           </div>
         </>
       ) : view === 'bank-detail' ? (
@@ -2167,7 +2119,7 @@ export default function TeacherQuestions() {
       {/* 新建试题 Drawer (从界面右侧展示) */}
       {isCreateModalOpen && (
         <div 
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex justify-end animate-fade-in"
+          className="question-create-form fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex justify-end animate-fade-in"
           onClick={handleCloseCreateModal}
         >
           <div 
@@ -2180,35 +2132,22 @@ export default function TeacherQuestions() {
                 {editingQuestion ? <Edit className="w-5 h-5 text-[#fa541c]" /> : <Plus className="w-5 h-5 text-[#fa541c]" />}
                 {editingQuestion ? '编辑试题' : '新建试题'}
               </h2>
-              <button 
+              <QuestionButton
                 onClick={handleCloseCreateModal}
-                className="text-neutral-400 hover:text-[#fa541c] p-1.5 hover:bg-neutral-100 rounded-[4px] transition-colors cursor-pointer"
+                aria-label="关闭新建试题"
+                className="question-create-close text-neutral-400 hover:text-[#fa541c] p-1.5 hover:bg-neutral-100 rounded-[4px] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </QuestionButton>
             </div>
 
             {/* Drawer Content - Scrollable Form */}
             <div className="p-6 overflow-y-auto space-y-5 custom-scrollbar flex-1 bg-white">
               {/* Question Type Classification (Tabs) */}
-              <div className="space-y-2">
-                <div className="border-b border-neutral-200 flex gap-5 overflow-x-auto no-scrollbar">
-                  {questionTypes.map((type) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => setNewQuestionType(type)}
-                      className={cn(
-                        "pb-2 text-[13px] font-medium transition-all relative whitespace-nowrap cursor-pointer -mb-[1px] border-b-2",
-                        newQuestionType === type
-                          ? "text-[#fa541c] font-bold border-[#fa541c]"
-                          : "text-neutral-500 hover:text-neutral-800 border-transparent"
-                      )}
-                    >
-                      {type}
-                    </button>
-                  ))}
-                </div>
+              <div className="question-type-tabs">
+                <CloudTab activeKey={newQuestionType} onChange={setNewQuestionType}>
+                  {questionTypes.map(type => <CloudTab.Item key={type} title={type} />)}
+                </CloudTab>
               </div>
 
               {/* Dropdowns (Belonging Bank, Difficulty) */}
@@ -2216,70 +2155,7 @@ export default function TeacherQuestions() {
                 <label className="text-[13px] font-bold text-[#262626] text-right">
                   所属题库 <span className="text-[#fa541c]">*</span>
                 </label>
-                <div ref={singleQuestionBankDropdownRef} className="relative w-full text-xs">
-                  <div
-                    onClick={() => setIsQuestionBankDropdownOpen(!isQuestionBankDropdownOpen)}
-                    className={cn(
-                      "h-[36px] w-full border border-neutral-200 rounded px-3.5 py-2 flex items-center justify-between transition-all bg-white cursor-pointer select-none",
-                      isQuestionBankDropdownOpen ? "border-[#fa541c] ring-1 ring-[#fa541c]" : "hover:border-[#fa541c]"
-                    )}
-                  >
-                    <span className={cn(newQuestionBank ? "text-neutral-700 font-medium" : "text-neutral-400")}>
-                      {newQuestionBank || "请选择所属题库"}
-                    </span>
-                    <ChevronDown 
-                      className={cn("w-3.5 h-3.5 transition-transform duration-200 text-neutral-400", isQuestionBankDropdownOpen && "rotate-180")} 
-                    />
-                  </div>
-
-                  {/* Dropdown Menu */}
-                  {isQuestionBankDropdownOpen && (
-                    <div className="absolute left-0 right-0 mt-1 bg-white border border-neutral-200 rounded shadow-lg z-[150] overflow-hidden flex flex-col py-1 animate-in fade-in slide-in-from-top-1 duration-150">
-                      <div className="max-h-[200px] overflow-y-auto custom-scrollbar">
-                        <div
-                          onClick={() => {
-                            setNewQuestionBank("");
-                            setIsQuestionBankDropdownOpen(false);
-                          }}
-                          className={cn(
-                            "px-4 py-2 text-left text-xs transition-colors cursor-pointer flex items-center justify-between",
-                            !newQuestionBank 
-                              ? "bg-orange-50 text-[#fa541c] font-bold"
-                              : "text-neutral-400 hover:bg-orange-50/40 hover:text-neutral-600"
-                          )}
-                        >
-                          <span>请选择所属题库</span>
-                          {!newQuestionBank && (
-                            <Check className="w-3 h-3 text-[#fa541c]" strokeWidth={2.5} />
-                          )}
-                        </div>
-                        {banksList.map(bank => {
-                          const isSelected = newQuestionBank === bank.name;
-                          return (
-                            <div
-                              key={bank.id}
-                              onClick={() => {
-                                setNewQuestionBank(bank.name);
-                                setIsQuestionBankDropdownOpen(false);
-                              }}
-                              className={cn(
-                                "px-4 py-2 text-left text-xs transition-colors cursor-pointer flex items-center justify-between",
-                                isSelected 
-                                  ? "bg-orange-50 text-[#fa541c] font-bold"
-                                  : "text-neutral-700 hover:bg-orange-50/40 hover:text-neutral-900"
-                              )}
-                            >
-                              <span>{bank.name}</span>
-                              {isSelected && (
-                                <Check className="w-3 h-3 text-[#fa541c]" strokeWidth={2.5} />
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <QuestionDropdown searchable value={newQuestionBank} onChange={setNewQuestionBank} options={banksList.map(bank => bank.name)} placeholder="请选择所属题库" />
               </div>
 
               {/* Difficulty */}
@@ -2287,70 +2163,7 @@ export default function TeacherQuestions() {
                 <label className="text-[13px] font-bold text-[#262626] text-right">
                   选择难度 <span className="text-[#fa541c]">*</span>
                 </label>
-                <div ref={singleQuestionDifficultyDropdownRef} className="relative w-full text-xs">
-                  <div
-                    onClick={() => setIsQuestionDifficultyDropdownOpen(!isQuestionDifficultyDropdownOpen)}
-                    className={cn(
-                      "h-[36px] w-full border border-neutral-200 rounded px-3.5 py-2 flex items-center justify-between transition-all bg-white cursor-pointer select-none",
-                      isQuestionDifficultyDropdownOpen ? "border-[#fa541c] ring-1 ring-[#fa541c]" : "hover:border-[#fa541c]"
-                    )}
-                  >
-                    <span className={cn(newQuestionDifficulty ? "text-neutral-700 font-medium" : "text-neutral-400")}>
-                      {newQuestionDifficulty || "请选择试题难度"}
-                    </span>
-                    <ChevronDown 
-                      className={cn("w-3.5 h-3.5 transition-transform duration-200 text-neutral-400", isQuestionDifficultyDropdownOpen && "rotate-180")} 
-                    />
-                  </div>
-
-                  {/* Dropdown Menu */}
-                  {isQuestionDifficultyDropdownOpen && (
-                    <div className="absolute left-0 right-0 mt-1 bg-white border border-neutral-200 rounded shadow-lg z-[150] overflow-hidden flex flex-col py-1 animate-in fade-in slide-in-from-top-1 duration-150">
-                      <div className="max-h-[200px] overflow-y-auto custom-scrollbar">
-                        <div
-                          onClick={() => {
-                            setNewQuestionDifficulty("");
-                            setIsQuestionDifficultyDropdownOpen(false);
-                          }}
-                          className={cn(
-                            "px-4 py-2 text-left text-xs transition-colors cursor-pointer flex items-center justify-between",
-                            !newQuestionDifficulty 
-                              ? "bg-orange-50 text-[#fa541c] font-bold"
-                              : "text-neutral-400 hover:bg-orange-50/40 hover:text-neutral-600"
-                          )}
-                        >
-                          <span>请选择试题难度</span>
-                          {!newQuestionDifficulty && (
-                            <Check className="w-3 h-3 text-[#fa541c]" strokeWidth={2.5} />
-                          )}
-                        </div>
-                        {['容易', '较易', '中等', '较难', '困难'].map(diff => {
-                          const isSelected = newQuestionDifficulty === diff;
-                          return (
-                            <div
-                              key={diff}
-                              onClick={() => {
-                                setNewQuestionDifficulty(diff);
-                                setIsQuestionDifficultyDropdownOpen(false);
-                              }}
-                              className={cn(
-                                "px-4 py-2 text-left text-xs transition-colors cursor-pointer flex items-center justify-between",
-                                isSelected 
-                                  ? "bg-orange-50 text-[#fa541c] font-bold"
-                                  : "text-neutral-700 hover:bg-orange-50/40 hover:text-neutral-900"
-                              )}
-                            >
-                              <span>{diff}</span>
-                              {isSelected && (
-                                <Check className="w-3 h-3 text-[#fa541c]" strokeWidth={2.5} />
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <QuestionDropdown value={newQuestionDifficulty} onChange={setNewQuestionDifficulty} options={['容易', '较易', '中等', '较难', '困难']} placeholder="请选择试题难度" />
               </div>
 
               {/* Tags Field */}
@@ -2358,81 +2171,7 @@ export default function TeacherQuestions() {
                 <label className="text-[13px] font-bold text-[#262626] text-right">
                   标签
                 </label>
-                <div ref={questionTagDropdownRef} className="relative w-full text-xs">
-                  <div
-                    onClick={() => setIsQuestionTagDropdownOpen(!isQuestionTagDropdownOpen)}
-                    className={cn(
-                      "min-h-[36px] w-full border border-neutral-200 rounded px-3.5 py-1.5 flex flex-wrap items-center gap-1.5 transition-all text-neutral-700 bg-white cursor-pointer select-none",
-                      isQuestionTagDropdownOpen ? "border-[#fa541c] ring-1 ring-[#fa541c]" : "hover:border-[#fa541c]"
-                    )}
-                  >
-                    {tags.length === 0 ? (
-                      <span className="text-neutral-400 select-none">请选择标签</span>
-                    ) : (
-                      <div className="flex flex-wrap gap-1.5 items-center w-full pr-8">
-                        {tags.map(tag => (
-                          <span
-                            key={tag}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-neutral-50 border border-neutral-200 text-xs text-neutral-600 font-medium"
-                          >
-                            <span>{tag}</span>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setTags(tags.filter(t => t !== tag));
-                              }}
-                              className="hover:bg-black/10 rounded p-0.5 transition-colors cursor-pointer text-current flex items-center justify-center border-0"
-                            >
-                              <X className="w-2.5 h-2.5" />
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    
-                    {/* Right arrow */}
-                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400">
-                      <ChevronDown 
-                        className={cn("w-3.5 h-3.5 transition-transform duration-200 text-neutral-400", isQuestionTagDropdownOpen && "rotate-180")} 
-                      />
-                    </div>
-                  </div>
-
-                  {/* Dropdown Menu */}
-                  {isQuestionTagDropdownOpen && (
-                    <div className="absolute left-0 right-0 mt-1 bg-white border border-neutral-200 rounded-lg shadow-lg z-[150] overflow-hidden flex flex-col py-1 animate-in fade-in slide-in-from-top-1 duration-150">
-                      <div className="max-h-[200px] overflow-y-auto custom-scrollbar">
-                        {ALL_SYSTEM_TAGS.map(tag => {
-                          const isSelected = tags.includes(tag);
-                          return (
-                            <div
-                              key={tag}
-                              onClick={() => {
-                                if (isSelected) {
-                                  setTags(tags.filter(t => t !== tag));
-                                } else {
-                                  setTags([...tags, tag]);
-                                }
-                              }}
-                              className={cn(
-                                "px-4 py-2 text-left text-xs transition-colors cursor-pointer flex items-center justify-between",
-                                isSelected 
-                                  ? "bg-orange-50 text-[#fa541c] font-bold"
-                                  : "text-neutral-700 hover:bg-orange-50/40 hover:text-neutral-900"
-                              )}
-                            >
-                              <span>{tag}</span>
-                              {isSelected && (
-                                <Check className="w-3 h-3 text-[#fa541c]" strokeWidth={2.5} />
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <QuestionDropdown searchable multiple value={tags} onChange={setTags} options={ALL_SYSTEM_TAGS} placeholder="请选择标签" />
               </div>
 
               {/* Question Body Editor */}
@@ -2470,13 +2209,13 @@ export default function TeacherQuestions() {
                         onDelete={options.length > 2 ? () => handleDeleteOption(opt.id) : undefined}
                       />
                     ))}
-                    <button
+                    <QuestionButton
                       type="button"
                       onClick={handleAddOption}
                       className="h-8 px-4 border border-[#fa541c] text-[#fa541c] rounded-[4px] hover:bg-[#fff2e8] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer bg-white"
                     >
                       <Plus className="w-3.5 h-3.5" /> 增加选项
-                    </button>
+                    </QuestionButton>
                   </div>
                 </div>
               ) : (
@@ -2499,13 +2238,13 @@ export default function TeacherQuestions() {
                           onDelete={options.length > 2 ? () => handleDeleteOption(opt.id) : undefined}
                         />
                       ))}
-                      <button
+                      <QuestionButton
                         type="button"
                         onClick={handleAddOption}
                         className="h-8 px-4 border border-[#fa541c] text-[#fa541c] rounded-[4px] hover:bg-[#fff2e8] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer bg-white"
                       >
                         <Plus className="w-3.5 h-3.5" /> 增加选项
-                      </button>
+                      </QuestionButton>
                     </div>
                   </div>
                 )
@@ -2521,9 +2260,9 @@ export default function TeacherQuestions() {
                     </label>
                     <div className="space-y-3.5 w-full">
                       {blanks.map((blank) => (
-                        <div key={blank.id} className="flex items-center gap-3 w-full bg-white border border-neutral-200 rounded p-2 focus-within:border-[#fa541c] focus-within:ring-1 focus-within:ring-[#fa541c] transition-all">
+                        <div key={blank.id} className="flex items-center gap-3 w-full bg-white border border-neutral-200 rounded-[4px] p-2 focus-within:border-[#fa541c] focus-within:ring-1 focus-within:ring-[#fa541c] transition-all">
                           <span className="text-xs font-bold text-neutral-500 min-w-[50px] shrink-0 pl-1">{blank.name}</span>
-                          <input
+                          <QuestionInput
                             type="text"
                             value={blank.value}
                             onChange={(e) => {
@@ -2533,14 +2272,14 @@ export default function TeacherQuestions() {
                             className="flex-1 bg-transparent border-0 outline-none text-xs text-neutral-700 placeholder:text-neutral-400"
                           />
                           {blanks.length > 1 && (
-                            <button
+                            <QuestionButton
                               type="button"
                               onClick={() => handleDeleteBlank(blank.id)}
-                              className="text-neutral-400 hover:text-red-500 hover:bg-red-50 p-1.5 rounded transition-colors cursor-pointer"
+                              className="text-neutral-400 hover:text-red-500 hover:bg-red-50 p-1.5 rounded-[4px] transition-colors cursor-pointer"
                               title="删除"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            </QuestionButton>
                           )}
                         </div>
                       ))}
@@ -2553,7 +2292,7 @@ export default function TeacherQuestions() {
                       得分关键词 <span className="text-[#fa541c]">*</span>
                     </label>
                     <div className="space-y-3 w-full text-left">
-                      <div className="border border-neutral-200 rounded overflow-hidden">
+                      <div className="border border-neutral-200 rounded-[4px] overflow-hidden">
                         <table className="w-full text-left border-collapse text-xs">
                           <thead>
                             <tr className="bg-neutral-50/70 border-b border-neutral-200 text-neutral-600 font-bold">
@@ -2573,8 +2312,8 @@ export default function TeacherQuestions() {
                                 <tr key={item.id} className="border-b border-neutral-100 hover:bg-neutral-50/30 transition-colors">
                                   {/* 填空名称 */}
                                   <td className="px-3 py-2">
-                                    <div className="flex items-center border border-neutral-200 rounded px-2.5 py-1 bg-white focus-within:border-[#fa541c] focus-within:ring-1 focus-within:ring-[#fa541c] transition-all">
-                                      <select
+                                    <div className="flex items-center w-full">
+                                      <FormSelect
                                         value={item.blankId}
                                         onChange={(e) => {
                                           setScoreItems(scoreItems.map(si => si.id === item.id ? { ...si, blankId: e.target.value } : si));
@@ -2584,7 +2323,7 @@ export default function TeacherQuestions() {
                                         {blanks.map(b => (
                                           <option key={b.id} value={b.id}>{b.name}</option>
                                         ))}
-                                      </select>
+                                      </FormSelect>
                                     </div>
                                   </td>
 
@@ -2596,23 +2335,23 @@ export default function TeacherQuestions() {
                                           {keywordsList.map((kw, idx) => (
                                             <span
                                               key={idx}
-                                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#f0f2f5] text-xs text-neutral-700 font-medium shrink-0"
+                                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#f0f2f5] text-xs text-neutral-700 font-medium shrink-0"
                                             >
                                               <span>{kw}</span>
-                                              <button
+                                              <QuestionButton
                                                 type="button"
                                                 onClick={() => handleRemoveKeywordTag(item.id, idx)}
                                                 className="text-neutral-400 hover:text-[#fa541c] transition-colors border-0 bg-transparent p-0 cursor-pointer flex items-center justify-center ml-0.5 group"
                                               >
                                                 <X className="w-3.5 h-3.5 stroke-[2.5] text-neutral-400 group-hover:text-[#fa541c] transition-colors" />
-                                              </button>
+                                              </QuestionButton>
                                             </span>
                                           ))}
                                         </div>
                                       )}
 
-                                      <div className="w-full flex items-center border border-neutral-200 rounded-[6px] px-3 py-1 bg-white focus-within:border-[#fa541c] focus-within:ring-1 focus-within:ring-[#fa541c] transition-all">
-                                        <input
+                                      <div className="w-full flex items-center">
+                                        <QuestionInput
                                           type="text"
                                           value={draftKeywords[item.id] || ''}
                                           onChange={(e) => setDraftKeywords({ ...draftKeywords, [item.id]: e.target.value })}
@@ -2632,8 +2371,8 @@ export default function TeacherQuestions() {
 
                                   {/* 得分比例 */}
                                   <td className="px-3 py-2">
-                                    <div className="flex items-center gap-1 border border-neutral-200 rounded bg-white overflow-hidden max-w-[130px] focus-within:border-[#fa541c] focus-within:ring-1 focus-within:ring-[#fa541c] transition-all">
-                                      <button
+                                    <div className="flex items-center gap-1 border border-neutral-200 rounded-[4px] bg-white overflow-hidden max-w-[130px] focus-within:border-[#fa541c] focus-within:ring-1 focus-within:ring-[#fa541c] transition-all">
+                                      <QuestionButton
                                         type="button"
                                         onClick={() => {
                                           setScoreItems(scoreItems.map(si => si.id === item.id ? { ...si, ratio: Math.max(0, Number(si.ratio || 0) - 10) } : si));
@@ -2641,11 +2380,11 @@ export default function TeacherQuestions() {
                                         className="w-8 h-7 text-neutral-500 hover:bg-neutral-100 hover:text-[#fa541c] font-bold border-r border-neutral-200 transition-colors cursor-pointer shrink-0"
                                       >
                                         -
-                                      </button>
+                                      </QuestionButton>
                                       <span className="flex-1 text-center font-bold text-xs select-none text-neutral-700">
                                         {item.ratio}%
                                       </span>
-                                      <button
+                                      <QuestionButton
                                         type="button"
                                         onClick={() => {
                                           setScoreItems(scoreItems.map(si => si.id === item.id ? { ...si, ratio: Math.min(100, Number(si.ratio || 0) + 10) } : si));
@@ -2653,20 +2392,20 @@ export default function TeacherQuestions() {
                                         className="w-8 h-7 text-neutral-500 hover:bg-neutral-100 hover:text-[#fa541c] font-bold border-l border-neutral-200 transition-colors cursor-pointer shrink-0"
                                       >
                                         +
-                                      </button>
+                                      </QuestionButton>
                                     </div>
                                   </td>
 
                                   {/* 操作 */}
                                   <td className="px-3 py-2 text-center">
-                                    <button
+                                    <QuestionButton
                                       type="button"
                                       onClick={() => handleDeleteScoreItem(item.id)}
-                                      className="text-neutral-400 hover:text-red-500 hover:bg-red-50 p-1.5 rounded transition-colors cursor-pointer border-0 bg-transparent"
+                                      className="text-neutral-400 hover:text-red-500 hover:bg-red-50 p-1.5 rounded-[4px] transition-colors cursor-pointer border-0 bg-transparent"
                                       title="删除得分项"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
+                                    </QuestionButton>
                                   </td>
                                 </tr>
                               );
@@ -2682,13 +2421,13 @@ export default function TeacherQuestions() {
 
                       {/* 添加得分项 */}
                       <div className="mt-3">
-                        <button
+                        <QuestionButton
                           type="button"
                           onClick={handleAddScoreItem}
                           className="text-[#fa541c] hover:text-[#e84a15] text-xs font-bold border-0 bg-transparent p-0 cursor-pointer transition-colors flex items-center gap-1"
                         >
                           添加得分项
-                        </button>
+                        </QuestionButton>
                       </div>
                     </div>
                   </div>
@@ -2701,10 +2440,10 @@ export default function TeacherQuestions() {
                     <div className="space-y-4 w-full">
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         {blanks.map((b) => (
-                          <div key={b.id} className="border border-neutral-200 rounded p-2.5 bg-white flex flex-col gap-1.5 shadow-sm">
+                          <div key={b.id} className="border border-neutral-200 rounded-[4px] p-2.5 bg-white flex flex-col gap-1.5 shadow-sm">
                             <span className="text-xs font-bold text-neutral-600">{b.name} 占比</span>
-                            <div className="flex items-center gap-1 border border-neutral-200 rounded bg-white overflow-hidden">
-                              <button
+                            <div className="flex items-center gap-1 border border-neutral-200 rounded-[4px] bg-white overflow-hidden">
+                              <QuestionButton
                                 type="button"
                                 onClick={() => {
                                   setBlanks(blanks.map(blank => blank.id === b.id ? { ...blank, proportion: Math.max(0, blank.proportion - 5) } : blank));
@@ -2712,11 +2451,11 @@ export default function TeacherQuestions() {
                                 className="w-8 h-7 text-neutral-500 hover:bg-neutral-100 hover:text-[#fa541c] font-bold border-r border-neutral-200 transition-colors cursor-pointer"
                               >
                                 -
-                              </button>
+                              </QuestionButton>
                               <span className="flex-1 text-center font-bold text-xs select-none">
                                 {b.proportion}%
                               </span>
-                              <button
+                              <QuestionButton
                                 type="button"
                                 onClick={() => {
                                   setBlanks(blanks.map(blank => blank.id === b.id ? { ...blank, proportion: Math.min(100, blank.proportion + 5) } : blank));
@@ -2724,7 +2463,7 @@ export default function TeacherQuestions() {
                                 className="w-8 h-7 text-neutral-500 hover:bg-neutral-100 hover:text-[#fa541c] font-bold border-l border-neutral-200 transition-colors cursor-pointer"
                               >
                                 +
-                              </button>
+                              </QuestionButton>
                             </div>
                           </div>
                         ))}
@@ -2734,7 +2473,7 @@ export default function TeacherQuestions() {
                         const isCorrect = totalProportion === 100;
                         return (
                           <div className={cn(
-                            "px-3 py-2 rounded text-xs flex items-center justify-between border",
+                            "px-3 py-2 rounded-[4px] text-xs flex items-center justify-between border",
                             isCorrect 
                               ? "bg-green-50 border-green-200 text-green-700 animate-fade-in" 
                               : "bg-amber-50 border-amber-200 text-amber-700 animate-fade-in"
@@ -2781,13 +2520,13 @@ export default function TeacherQuestions() {
                       答题方式 <span className="text-[#fa541c]">*</span>
                     </label>
                     <div className="w-full space-y-4">
-                      <div className="flex flex-wrap gap-6 items-center p-3.5 bg-neutral-50/50 border border-neutral-200/60 rounded-xl">
+                      <div className="flex flex-wrap gap-6 items-center p-3.5 bg-neutral-50/50 border border-neutral-200/60 rounded-[4px]">
                         {[
                           { value: '线下做题，上传结果文件', label: '线下做题，上传结果文件' },
                           { value: '线上环境答题', label: '线上环境答题' }
                         ].map((item) => (
                           <label key={item.value} className="flex items-center gap-2.5 cursor-pointer group text-xs text-neutral-700">
-                            <input
+                            <QuestionInput
                               type="radio"
                               name="shixunAnswerType"
                               value={item.value}
@@ -2810,53 +2549,7 @@ export default function TeacherQuestions() {
                         <label className="text-[13px] font-bold text-[#262626] text-right">
                           选择资源池 <span className="text-[#fa541c]">*</span>
                         </label>
-                        <div ref={shixunResourcePoolDropdownRef} className="relative w-full text-xs">
-                          <div
-                            onClick={() => setIsShixunResourcePoolDropdownOpen(!isShixunResourcePoolDropdownOpen)}
-                            className={cn(
-                              "h-[36px] w-full border border-neutral-200 rounded px-3.5 py-2 flex items-center justify-between transition-all bg-white cursor-pointer select-none",
-                              isShixunResourcePoolDropdownOpen ? "border-[#fa541c] ring-1 ring-[#fa541c]" : "hover:border-[#fa541c]"
-                            )}
-                          >
-                            <span className={cn(shixunResourcePool ? "text-neutral-700 font-medium" : "text-neutral-400")}>
-                              {shixunResourcePool || "请选择资源池"}
-                            </span>
-                            <ChevronDown 
-                              className={cn("w-3.5 h-3.5 transition-transform duration-200 text-neutral-400", isShixunResourcePoolDropdownOpen && "rotate-180")} 
-                            />
-                          </div>
-
-                          {/* Dropdown Menu */}
-                          {isShixunResourcePoolDropdownOpen && (
-                            <div className="absolute left-0 right-0 mt-1 bg-white border border-neutral-200 rounded shadow-lg z-[150] overflow-hidden flex flex-col py-1 animate-in fade-in slide-in-from-top-1 duration-150">
-                              <div className="max-h-[200px] overflow-y-auto custom-scrollbar">
-                                {['天翼云资源池1', 'k8s容器集群', 'Proxmox私有云资源池', 'Cloudpods虚拟化资源池', 'Ceph存储资源池'].map(pool => {
-                                  const isSelected = shixunResourcePool === pool;
-                                  return (
-                                    <div
-                                      key={pool}
-                                      onClick={() => {
-                                        setShixunResourcePool(pool);
-                                        setIsShixunResourcePoolDropdownOpen(false);
-                                      }}
-                                      className={cn(
-                                        "px-4 py-2 text-left text-xs transition-colors cursor-pointer flex items-center justify-between",
-                                        isSelected 
-                                          ? "bg-orange-50 text-[#fa541c] font-bold"
-                                          : "text-neutral-700 hover:bg-orange-50/40 hover:text-neutral-900"
-                                      )}
-                                    >
-                                      <span>{pool}</span>
-                                      {isSelected && (
-                                        <Check className="w-3 h-3 text-[#fa541c]" strokeWidth={2.5} />
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          )}
-                        </div>
+                        <QuestionDropdown value={shixunResourcePool} onChange={setShixunResourcePool} options={['天翼云资源池1', 'k8s容器集群', 'Proxmox私有云资源池', 'Cloudpods虚拟化资源池', 'Ceph存储资源池']} placeholder="请选择资源池" />
                       </div>
 
                       {/* 2. 选择环境类型 */}
@@ -2870,7 +2563,7 @@ export default function TeacherQuestions() {
                             { value: '云主机', label: '云主机' }
                           ].map(opt => (
                             <label key={opt.value} className="flex items-center gap-2 select-none cursor-pointer text-xs text-neutral-700">
-                              <input
+                              <QuestionInput
                                 type="radio"
                                 name="shixunEnvType"
                                 value={opt.value}
@@ -2898,7 +2591,7 @@ export default function TeacherQuestions() {
                                 { value: 'upload', label: '本地文件上传' }
                               ].map(opt => (
                                 <label key={opt.value} className="flex items-center gap-2 select-none cursor-pointer text-xs text-neutral-700">
-                                  <input
+                                  <QuestionInput
                                     type="radio"
                                     name="shixunRepoMode"
                                     value={opt.value}
@@ -2920,7 +2613,7 @@ export default function TeacherQuestions() {
                             <div />
                             <div className="w-full">
                               {shixunRepoMode === 'manual' ? (
-                                <input
+                                <QuestionInput
                                   type="text"
                                   placeholder="请输入源仓库地址 (如: git@github.com:... 或 https://...)"
                                   value={shixunRepoUrl}
@@ -2929,7 +2622,7 @@ export default function TeacherQuestions() {
                                 />
                               ) : (
                                 <div className="space-y-2.5 w-full">
-                                  <input
+                                  <QuestionInput
                                     type="file"
                                     id="shixun-repo-file-upload"
                                     accept=".zip,.tar.gz,.tgz,.rar"
@@ -2943,7 +2636,7 @@ export default function TeacherQuestions() {
                                   />
                                   <label
                                     htmlFor="shixun-repo-file-upload"
-                                    className="flex flex-col items-center justify-center border border-dashed border-neutral-300 hover:border-[#fa541c]/50 bg-neutral-50/10 hover:bg-neutral-50/30 rounded-[8px] p-6 cursor-pointer transition-all gap-2 text-center"
+                                    className="flex flex-col items-center justify-center border border-dashed border-neutral-300 hover:border-[#fa541c]/50 bg-neutral-50/10 hover:bg-neutral-50/30 rounded-[4px] p-6 cursor-pointer transition-all gap-2 text-center"
                                   >
                                     <Upload className="w-5 h-5 text-[#fa541c]" strokeWidth={1.5} />
                                     <span className="text-xs text-[#262626] font-bold">点击选择或拖拽源码文件上传</span>
@@ -2956,13 +2649,13 @@ export default function TeacherQuestions() {
                                         <span>✓ 已就绪:</span>
                                         <span className="font-mono">{shixunRepoUrl}</span>
                                       </span>
-                                      <button
+                                      <QuestionButton
                                         type="button"
                                         onClick={() => setShixunRepoUrl('')}
                                         className="text-neutral-400 hover:text-red-500 ml-2 cursor-pointer bg-transparent border-0 font-bold"
                                       >
                                         清除
-                                      </button>
+                                      </QuestionButton>
                                     </div>
                                   )}
                                 </div>
@@ -2981,7 +2674,7 @@ export default function TeacherQuestions() {
                                 { value: 'custom', label: '自定义' }
                               ].map(opt => (
                                 <label key={opt.value} className="flex items-center gap-2 select-none cursor-pointer text-xs text-neutral-700">
-                                  <input
+                                  <QuestionInput
                                     type="radio"
                                     name="shixunCreationMethod"
                                     value={opt.value}
@@ -2998,58 +2691,7 @@ export default function TeacherQuestions() {
                           {shixunCreationMethod === 'template' && (
                             <div className="grid grid-cols-[100px_1fr] items-center gap-4 animate-fade-in">
                               <div />
-                              <div ref={templateDropdownRef} className="relative w-full text-xs">
-                                <div
-                                  onClick={() => setIsTemplateDropdownOpen(!isTemplateDropdownOpen)}
-                                  className={cn(
-                                    "h-[36px] w-full border border-neutral-200 rounded px-3.5 py-2 flex items-center justify-between transition-all bg-white cursor-pointer select-none",
-                                    isTemplateDropdownOpen ? "border-[#fa541c] ring-1 ring-[#fa541c]" : "hover:border-[#fa541c]"
-                                  )}
-                                >
-                                  <span className="text-neutral-700 font-medium">
-                                    {shixunTemplateValue}
-                                  </span>
-                                  <ChevronDown 
-                                    className={cn("w-3.5 h-3.5 transition-transform duration-200 text-neutral-400", isTemplateDropdownOpen && "rotate-180")} 
-                                  />
-                                </div>
-
-                                {/* Template Menu */}
-                                {isTemplateDropdownOpen && (
-                                  <div className="absolute left-0 right-0 mt-1 bg-white border border-neutral-200 rounded shadow-lg z-[150] overflow-hidden flex flex-col py-1 animate-in fade-in slide-in-from-top-1 duration-150">
-                                    <div className="max-h-[200px] overflow-y-auto custom-scrollbar">
-                                      {[
-                                        { value: '通用模板', label: '通用模板' },
-                                        { value: 'AI模型开发模板', label: 'AI模型开发模板' },
-                                        { value: '数据挖掘算法模板', label: '数据挖掘算法模板' },
-                                        { value: 'Java微服务模板', label: 'Java微服务模板' }
-                                      ].map(tmpl => {
-                                        const isSelected = shixunTemplateValue === tmpl.value;
-                                        return (
-                                          <div
-                                            key={tmpl.value}
-                                            onClick={() => {
-                                              setShixunTemplateValue(tmpl.value);
-                                              setIsTemplateDropdownOpen(false);
-                                            }}
-                                            className={cn(
-                                              "px-4 py-2 text-left text-xs transition-colors cursor-pointer flex items-center justify-between",
-                                              isSelected 
-                                                ? "bg-orange-50 text-[#fa541c] font-bold"
-                                                : "text-neutral-700 hover:bg-orange-50/40 hover:text-neutral-900"
-                                            )}
-                                          >
-                                            <span>{tmpl.label}</span>
-                                            {isSelected && (
-                                              <Check className="w-3 h-3 text-[#fa541c]" strokeWidth={2.5} />
-                                            )}
-                                          </div>
-                                        );
-                                      })}
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
+                              <QuestionDropdown value={shixunTemplateValue} onChange={setShixunTemplateValue} options={['通用模板', 'AI模型开发模板', '数据挖掘算法模板', 'Java微服务模板']} placeholder="请选择模板" />
                             </div>
                           )}
                         </>
@@ -3059,7 +2701,7 @@ export default function TeacherQuestions() {
                       {(shixunEnvType === '云主机' || shixunCreationMethod === 'custom') && (
                         <div className="grid grid-cols-[100px_1fr] items-start gap-4 animate-fade-in">
                           <div />
-                          <div className="w-full border border-neutral-200 rounded-[8px] p-5 bg-white space-y-6 shadow-sm">
+                          <div className="w-full border border-neutral-200 rounded-[4px] p-5 bg-white space-y-6 shadow-sm">
                             
                             {/* Header (容器环境 or 云主机环境) */}
                             <div className="text-xs font-bold text-[#fa541c] border-b border-[#fa541c]/10 pb-3 flex items-center gap-1.5 justify-between">
@@ -3077,7 +2719,7 @@ export default function TeacherQuestions() {
                                   <div className="flex gap-1 overflow-x-auto">
                                     {shixunContainers.map((c, idx) => (
                                       <div key={c.id} className="relative group flex items-center">
-                                        <button
+                                        <QuestionButton
                                           type="button"
                                           onClick={() => setActiveShixunContainerIdx(idx)}
                                           className={cn(
@@ -3096,16 +2738,16 @@ export default function TeacherQuestions() {
                                                 setShixunContainers(updated);
                                                 setActiveShixunContainerIdx(prev => Math.max(0, prev - 1));
                                               }}
-                                              className="hover:bg-black/10 rounded-full p-0.5 transition-colors cursor-pointer text-current flex items-center justify-center ml-1"
+                                              className="hover:bg-black/10 rounded-[4px] p-0.5 transition-colors cursor-pointer text-current flex items-center justify-center ml-1"
                                             >
                                               <X className="w-2.5 h-2.5" />
                                             </span>
                                           )}
-                                        </button>
+                                        </QuestionButton>
                                       </div>
                                     ))}
                                   </div>
-                                  <button
+                                  <QuestionButton
                                     type="button"
                                     onClick={() => {
                                       const newContainer = {
@@ -3127,7 +2769,7 @@ export default function TeacherQuestions() {
                                   >
                                     <Plus className="w-3.5 h-3.5" />
                                     <span>添加容器</span>
-                                  </button>
+                                  </QuestionButton>
                                 </div>
 
                                 {/* Tab Content */}
@@ -3141,7 +2783,7 @@ export default function TeacherQuestions() {
                                           选择镜像 <span className="text-[#fa541c]">*</span>
                                         </label>
                                         <div className="relative w-full text-xs">
-                                          <select
+                                          <FormSelect
                                             value={activeContainer.containerImage || 'ctyun-python:3.10-slim-cpu'}
                                             onChange={(e) => updateContainerField('containerImage', e.target.value)}
                                             className="w-full border border-neutral-200 rounded-[4px] px-3.5 py-2 text-xs appearance-none focus:outline-none focus:border-[#fa541c] bg-white text-neutral-700 cursor-pointer font-mono"
@@ -3151,7 +2793,7 @@ export default function TeacherQuestions() {
                                             <option value="Ubuntu 20.04 + TensorFlow 2.15 + CUDA 12.0">Ubuntu 20.04 + TensorFlow 2.15 + CUDA 12.0</option>
                                             <option value="Python 3.10 Development Environment">Python 3.10 Development Environment (通用编程)</option>
                                             <option value="Node.js 18 + Frontend SDK">Node.js 18 + Frontend SDK</option>
-                                          </select>
+                                          </FormSelect>
                                           <ChevronDown className="w-3.5 h-3.5 text-neutral-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                         </div>
                                       </div>
@@ -3169,7 +2811,7 @@ export default function TeacherQuestions() {
                                           <div className="grid grid-cols-2 gap-6">
                                             <div className="grid grid-cols-[80px_1fr_32px] items-center">
                                               <span className="text-[13px] text-neutral-500 pr-3 text-right">CPU</span>
-                                              <input
+                                              <QuestionInput
                                                 type="text"
                                                 value={activeContainer.cpuCores || '2'}
                                                 onChange={(e) => updateContainerField('cpuCores', e.target.value)}
@@ -3180,7 +2822,7 @@ export default function TeacherQuestions() {
 
                                             <div className="grid grid-cols-[80px_1fr_32px] items-center">
                                               <span className="text-[13px] text-neutral-500 pr-3 text-right">内存</span>
-                                              <input
+                                              <QuestionInput
                                                 type="text"
                                                 value={activeContainer.memoryGb || '4'}
                                                 onChange={(e) => updateContainerField('memoryGb', e.target.value)}
@@ -3195,7 +2837,7 @@ export default function TeacherQuestions() {
                                             <div className="grid grid-cols-[80px_1fr_32px] items-center">
                                               <span className="text-[13px] text-neutral-500 pr-3 text-right">GPU型号</span>
                                               <div className="relative w-full">
-                                                <select
+                                                <FormSelect
                                                   value={activeContainer.gpuModel || '4090'}
                                                   onChange={(e) => {
                                                     updateContainerField('gpuModel', e.target.value);
@@ -3212,7 +2854,7 @@ export default function TeacherQuestions() {
                                                   <option value="T4">NVIDIA T4</option>
                                                   <option value="A10G">NVIDIA A10G</option>
                                                   <option value="无">无 GPU</option>
-                                                </select>
+                                                </FormSelect>
                                                 <ChevronDown className="w-3.5 h-3.5 text-neutral-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                                               </div>
                                               <div />
@@ -3220,7 +2862,7 @@ export default function TeacherQuestions() {
 
                                             <div className="grid grid-cols-[80px_1fr_32px] items-center">
                                               <span className="text-[13px] text-neutral-500 pr-3 text-right">GPU</span>
-                                              <input
+                                              <QuestionInput
                                                 type="text"
                                                 value={activeContainer.gpuCards || '0'}
                                                 disabled={activeContainer.gpuModel === '无'}
@@ -3236,7 +2878,7 @@ export default function TeacherQuestions() {
                                             <div className="grid grid-cols-[80px_1fr_32px] items-center">
                                               <span className="text-[13px] text-neutral-500 pr-3 text-right">算力</span>
                                               <div className="relative w-full">
-                                                <select
+                                                <FormSelect
                                                   value={activeContainer.gpuPower || '无'}
                                                   disabled={activeContainer.gpuModel === '无'}
                                                   onChange={(e) => updateContainerField('gpuPower', e.target.value)}
@@ -3247,7 +2889,7 @@ export default function TeacherQuestions() {
                                                   <option value="25%">25%</option>
                                                   <option value="50%">50%</option>
                                                   <option value="100%">100%</option>
-                                                </select>
+                                                </FormSelect>
                                                 <ChevronDown className="w-3.5 h-3.5 text-neutral-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                                               </div>
                                               <span className="text-[13px] text-[#262626] font-bold pl-2 shrink-0">%</span>
@@ -3255,7 +2897,7 @@ export default function TeacherQuestions() {
 
                                             <div className="grid grid-cols-[80px_1fr_32px] items-center">
                                               <span className="text-[13px] text-neutral-500 pr-3 text-right">显存</span>
-                                              <input
+                                              <QuestionInput
                                                 type="text"
                                                 value={activeContainer.gpuMem || '0'}
                                                 disabled={activeContainer.gpuModel === '无'}
@@ -3274,7 +2916,7 @@ export default function TeacherQuestions() {
                                           <span className="text-[13px] font-bold text-[#262626]">
                                             环境变量配置 <span className="text-[#fa541c]">*</span>
                                           </span>
-                                          <button
+                                          <QuestionButton
                                             type="button"
                                             onClick={() => {
                                               const currentVars = activeContainer.envVars || [];
@@ -3283,14 +2925,14 @@ export default function TeacherQuestions() {
                                             className="text-[#fa541c] hover:text-[#e84a15] text-xs font-bold bg-transparent border-0 cursor-pointer flex items-center gap-0.5 rounded-[4px]"
                                           >
                                             <Plus className="w-3.5 h-3.5" /> 添加变量
-                                          </button>
+                                          </QuestionButton>
                                         </div>
 
                                         <div className="space-y-2.5">
                                           {activeContainer.envVars && activeContainer.envVars.length > 0 ? (
                                             activeContainer.envVars.map((variable: any, vIdx: number) => (
                                               <div key={variable.id} className="flex gap-2 items-center">
-                                                <input
+                                                <QuestionInput
                                                   type="text"
                                                   placeholder="key"
                                                   value={variable.key}
@@ -3299,10 +2941,10 @@ export default function TeacherQuestions() {
                                                     updated[vIdx].key = e.target.value;
                                                     updateContainerField('envVars', updated);
                                                   }}
-                                                  className="flex-1 text-[13px] border border-neutral-200 rounded px-3 py-1.5 focus:outline-none focus:border-[#fa541c] font-mono text-[#262626] bg-white"
+                                                  className="flex-1 text-[13px] border border-neutral-200 rounded-[4px] px-3 py-1.5 focus:outline-none focus:border-[#fa541c] font-mono text-[#262626] bg-white"
                                                 />
                                                 <span className="text-neutral-400 font-bold select-none">=</span>
-                                                <input
+                                                <QuestionInput
                                                   type="text"
                                                   placeholder="Value"
                                                   value={variable.value}
@@ -3311,9 +2953,9 @@ export default function TeacherQuestions() {
                                                     updated[vIdx].value = e.target.value;
                                                     updateContainerField('envVars', updated);
                                                   }}
-                                                  className="flex-1 text-[13px] border border-neutral-200 rounded px-3 py-1.5 focus:outline-none focus:border-[#fa541c] font-mono text-[#262626] bg-white"
+                                                  className="flex-1 text-[13px] border border-neutral-200 rounded-[4px] px-3 py-1.5 focus:outline-none focus:border-[#fa541c] font-mono text-[#262626] bg-white"
                                                 />
-                                                <button
+                                                <QuestionButton
                                                   type="button"
                                                   onClick={() => {
                                                     const updated = activeContainer.envVars.filter((v: any) => v.id !== variable.id);
@@ -3322,7 +2964,7 @@ export default function TeacherQuestions() {
                                                   className="text-neutral-400 hover:text-red-500 p-1 cursor-pointer border-0 bg-transparent flex items-center rounded-[4px]"
                                                 >
                                                   <X className="w-4 h-4" />
-                                                </button>
+                                                </QuestionButton>
                                               </div>
                                             ))
                                           ) : (
@@ -3336,11 +2978,11 @@ export default function TeacherQuestions() {
                                         <label className="text-[13px] font-bold text-[#262626] text-right pt-2">
                                           启动命令 <span className="text-[#fa541c]">*</span>
                                         </label>
-                                        <textarea
+                                        <QuestionTextArea
                                           placeholder="请输入"
                                           value={activeContainer.startCmd || ''}
                                           onChange={(e) => updateContainerField('startCmd', e.target.value)}
-                                          className="w-full min-h-[80px] p-3 text-[13px] border border-neutral-200 rounded focus:outline-none focus:border-[#fa541c] resize-none leading-relaxed text-[#262626] font-mono bg-white"
+                                          className="w-full min-h-[80px] p-3 text-[13px] border border-neutral-200 rounded-[4px] focus:outline-none focus:border-[#fa541c] resize-none leading-relaxed text-[#262626] font-mono bg-white"
                                         />
                                       </div>
                                     </div>
@@ -3355,7 +2997,7 @@ export default function TeacherQuestions() {
                                   <div className="flex gap-1 overflow-x-auto">
                                     {shixunVms.map((v, idx) => (
                                       <div key={v.id} className="relative group flex items-center">
-                                        <button
+                                        <QuestionButton
                                           type="button"
                                           onClick={() => setActiveShixunVmIdx(idx)}
                                           className={cn(
@@ -3374,16 +3016,16 @@ export default function TeacherQuestions() {
                                                 setShixunVms(updated);
                                                 setActiveShixunVmIdx(prev => Math.max(0, prev - 1));
                                               }}
-                                              className="hover:bg-black/10 rounded-full p-0.5 transition-colors cursor-pointer text-current flex items-center justify-center ml-1"
+                                              className="hover:bg-black/10 rounded-[4px] p-0.5 transition-colors cursor-pointer text-current flex items-center justify-center ml-1"
                                             >
                                               <X className="w-2.5 h-2.5" />
                                             </span>
                                           )}
-                                        </button>
+                                        </QuestionButton>
                                       </div>
                                     ))}
                                   </div>
-                                  <button
+                                  <QuestionButton
                                     type="button"
                                     onClick={() => {
                                       const newVm = {
@@ -3412,7 +3054,7 @@ export default function TeacherQuestions() {
                                   >
                                     <Plus className="w-3.5 h-3.5" />
                                     <span>添加云主机</span>
-                                  </button>
+                                  </QuestionButton>
                                 </div>
 
                                 {/* Tab Content */}
@@ -3425,7 +3067,7 @@ export default function TeacherQuestions() {
                                         <label className="text-[13px] font-bold text-[#262626] text-right">
                                           选择镜像 <span className="text-[#fa541c]">*</span>
                                         </label>
-                                        <CustomSelect
+                                        <QuestionConfigSelect
                                           value={activeVm.vmImage}
                                           onChange={(val) => updateVmField('vmImage', val)}
                                           options={[
@@ -3444,12 +3086,12 @@ export default function TeacherQuestions() {
                                             算力配置 <span className="text-[#fa541c]">*</span>
                                           </span>
                                           
-                                          <div className="flex bg-neutral-100 rounded p-0.5 border border-neutral-200 max-w-max">
+                                          <div className="flex bg-neutral-100 rounded-[4px] p-0.5 border border-neutral-200 max-w-max">
                                             {[
                                               { key: 'spec', label: '规格选择' },
                                               { key: 'custom', label: '自定义资源' }
                                             ].map(opt => (
-                                              <button
+                                              <QuestionButton
                                                 key={opt.key}
                                                 type="button"
                                                 onClick={() => updateVmField('vmSpecType', opt.key as any)}
@@ -3461,7 +3103,7 @@ export default function TeacherQuestions() {
                                                 )}
                                               >
                                                 {opt.label}
-                                              </button>
+                                              </QuestionButton>
                                             ))}
                                           </div>
                                         </div>
@@ -3470,7 +3112,7 @@ export default function TeacherQuestions() {
                                           /* VM SPEC TYPE */
                                           <div className="grid grid-cols-[100px_1fr] items-center gap-4">
                                             <label className="text-[13px] text-neutral-500 text-right">选择规格</label>
-                                            <CustomSelect
+                                            <QuestionConfigSelect
                                               value={activeVm.vmSpec}
                                               onChange={(val) => {
                                                 updateVmField('vmSpec', val);
@@ -3506,7 +3148,7 @@ export default function TeacherQuestions() {
                                             <div className="grid grid-cols-2 gap-6">
                                               <div className="grid grid-cols-[80px_1fr_32px] items-center">
                                                 <span className="text-[13px] text-neutral-500 text-right pr-3">CPU</span>
-                                                <input
+                                                <QuestionInput
                                                   type="text"
                                                   placeholder="请输入"
                                                   value={activeVm.vmCpu || '2'}
@@ -3518,7 +3160,7 @@ export default function TeacherQuestions() {
 
                                               <div className="grid grid-cols-[80px_1fr_32px] items-center">
                                                 <span className="text-[13px] text-neutral-500 text-right pr-3">内存</span>
-                                                <input
+                                                <QuestionInput
                                                   type="text"
                                                   placeholder="请输入"
                                                   value={activeVm.vmMem || '8'}
@@ -3533,7 +3175,7 @@ export default function TeacherQuestions() {
                                             <div className="grid grid-cols-2 gap-6">
                                               <div className="grid grid-cols-[80px_1fr_32px] items-center">
                                                 <span className="text-[13px] text-neutral-500 text-right pr-3">GPU型号</span>
-                                                <CustomSelect
+                                                <QuestionConfigSelect
                                                   value={activeVm.vmGpuModel || '无'}
                                                   onChange={(val) => {
                                                     updateVmField('vmGpuModel', val);
@@ -3554,7 +3196,7 @@ export default function TeacherQuestions() {
 
                                               <div className="grid grid-cols-[80px_1fr_32px] items-center">
                                                 <span className="text-[13px] text-neutral-500 text-right pr-3">GPU</span>
-                                                <input
+                                                <QuestionInput
                                                   type="text"
                                                   placeholder="请输入"
                                                   value={activeVm.vmGpuCards || '0'}
@@ -3582,7 +3224,7 @@ export default function TeacherQuestions() {
                                             <div className="flex items-center gap-6">
                                               <div className="flex items-center gap-2 flex-1">
                                                 <span className="text-xs text-neutral-400 shrink-0">存储类型</span>
-                                                <CustomSelect
+                                                <QuestionConfigSelect
                                                   value={activeVm.vmStorageType || 'SSD'}
                                                   onChange={(val) => updateVmField('vmStorageType', val)}
                                                   options={[
@@ -3595,12 +3237,12 @@ export default function TeacherQuestions() {
 
                                               <div className="flex items-center gap-2 flex-1">
                                                 <span className="text-xs text-neutral-400 shrink-0">大小</span>
-                                                <input
+                                                <QuestionInput
                                                   type="text"
                                                   placeholder="输入大小"
                                                   value={activeVm.vmSystemDisk || '40'}
                                                   onChange={(e) => updateVmField('vmSystemDisk', e.target.value)}
-                                                  className="w-full border border-neutral-200 rounded px-2.5 py-1.5 text-[13px] text-[#262626] bg-white"
+                                                  className="w-full border border-neutral-200 rounded-[4px] px-2.5 py-1.5 text-[13px] text-[#262626] bg-white"
                                                 />
                                                 <span className="text-[13px] text-[#262626] font-bold shrink-0">GB</span>
                                               </div>
@@ -3613,7 +3255,7 @@ export default function TeacherQuestions() {
                                             <div className="flex items-center gap-6">
                                               <div className="flex items-center gap-2 flex-1">
                                                 <span className="text-xs text-neutral-400 shrink-0">存储类型</span>
-                                                <CustomSelect
+                                                <QuestionConfigSelect
                                                   value={activeVm.vmStorageDataType || 'SSD'}
                                                   onChange={(val) => updateVmField('vmStorageDataType', val)}
                                                   options={[
@@ -3626,12 +3268,12 @@ export default function TeacherQuestions() {
 
                                               <div className="flex items-center gap-2 flex-1">
                                                 <span className="text-xs text-neutral-400 shrink-0">大小</span>
-                                                <input
+                                                <QuestionInput
                                                   type="text"
                                                   placeholder="输入大小"
                                                   value={activeVm.vmDataDisk || '100'}
                                                   onChange={(e) => updateVmField('vmDataDisk', e.target.value)}
-                                                  className="w-full border border-neutral-200 rounded px-2.5 py-1.5 text-[13px] text-[#262626] bg-white"
+                                                  className="w-full border border-neutral-200 rounded-[4px] px-2.5 py-1.5 text-[13px] text-[#262626] bg-white"
                                                 />
                                                 <span className="text-[13px] text-[#262626] font-bold shrink-0">GB</span>
                                               </div>
@@ -3651,23 +3293,23 @@ export default function TeacherQuestions() {
                                             <span className="text-[13px] text-neutral-550 text-right">子网</span>
                                             
                                             <div className="flex items-center gap-1.5 text-[13px]">
-                                              <input
+                                              <QuestionInput
                                                 type="text"
                                                 value="192"
                                                 disabled
-                                                className="w-12 text-center bg-neutral-50 border border-neutral-200 rounded py-1.5 text-[13px] text-neutral-500 cursor-not-allowed select-none focus:outline-none"
+                                                className="w-12 text-center bg-neutral-50 border border-neutral-200 rounded-[4px] py-1.5 text-[13px] text-neutral-500 cursor-not-allowed select-none focus:outline-none"
                                               />
                                               <span className="text-neutral-400 font-bold">.</span>
                                               
-                                              <input
+                                              <QuestionInput
                                                 type="text"
                                                 value="168"
                                                 disabled
-                                                className="w-12 text-center bg-neutral-50 border border-neutral-200 rounded py-1.5 text-[13px] text-neutral-550 cursor-not-allowed select-none focus:outline-none"
+                                                className="w-12 text-center bg-neutral-50 border border-neutral-200 rounded-[4px] py-1.5 text-[13px] text-neutral-550 cursor-not-allowed select-none focus:outline-none"
                                               />
                                               <span className="text-neutral-400 font-bold">.</span>
                                               
-                                              <input
+                                              <QuestionInput
                                                 type="text"
                                                 inputMode="numeric"
                                                 aria-label="子网地址第三段"
@@ -3684,11 +3326,11 @@ export default function TeacherQuestions() {
                                                   const { octet4, mask } = parseSubnet(activeVm.vmSubnet || '192.168.1.0/24');
                                                   updateVmField('vmSubnet', `192.168.${val}.${octet4}/${mask}`);
                                                 }}
-                                                className="w-12 text-center bg-white border border-neutral-200 rounded py-1.5 text-[13px] text-[#262626] focus:outline-none focus:border-[#fa541c]"
+                                                className="w-12 text-center bg-white border border-neutral-200 rounded-[4px] py-1.5 text-[13px] text-[#262626] focus:outline-none focus:border-[#fa541c]"
                                               />
                                               <span className="text-neutral-400 font-bold">.</span>
                                               
-                                              <input
+                                              <QuestionInput
                                                 type="text"
                                                 inputMode="numeric"
                                                 aria-label="子网地址第四段"
@@ -3702,26 +3344,23 @@ export default function TeacherQuestions() {
                                                   const { octet3, mask } = parseSubnet(activeVm.vmSubnet || '192.168.1.0/24');
                                                   updateVmField('vmSubnet', `192.168.${octet3}.${val}/${mask}`);
                                                 }}
-                                                className="w-12 text-center bg-white border border-neutral-200 rounded py-1.5 text-[13px] text-[#262626] focus:outline-none focus:border-[#fa541c]"
+                                                className="w-12 text-center bg-white border border-neutral-200 rounded-[4px] py-1.5 text-[13px] text-[#262626] focus:outline-none focus:border-[#fa541c]"
                                               />
                                               <span className="text-neutral-400 font-bold">/</span>
                                               
-                                              <select
-                                                value={(() => {
-                                                  const { mask } = parseSubnet(activeVm.vmSubnet || '192.168.1.0/24');
-                                                  return mask;
-                                                })()}
-                                                onChange={(e) => {
-                                                  const val = e.target.value;
-                                                  const { octet3, octet4 } = parseSubnet(activeVm.vmSubnet || '192.168.1.0/24');
-                                                  updateVmField('vmSubnet', `192.168.${octet3}.${octet4}/${val}`);
-                                                }}
-                                                className="px-2 py-1.5 border border-neutral-200 rounded text-[13px] text-[#262626] bg-white focus:outline-none focus:border-[#fa541c] disabled:bg-neutral-50 disabled:text-neutral-500 cursor-pointer min-w-[58px] text-center font-bold"
-                                              >
-                                                <option value="16">16</option>
-                                                <option value="24">24</option>
-                                                <option value="32">32</option>
-                                              </select>
+                                              <div className="question-subnet-mask">
+                                                <QuestionDropdown
+                                                  value={String(parseSubnet(activeVm.vmSubnet || '192.168.1.0/24').mask)}
+                                                  onChange={(value: string) => {
+                                                    if (!value) return;
+                                                    const { octet3, octet4 } = parseSubnet(activeVm.vmSubnet || '192.168.1.0/24');
+                                                    updateVmField('vmSubnet', `192.168.${octet3}.${octet4}/${value}`);
+                                                  }}
+                                                  options={['16', '24', '32']}
+                                                  placeholder="掩码"
+                                                  clearable={false}
+                                                />
+                                              </div>
                                             </div>
                                           </div>
                                         </div>
@@ -3739,7 +3378,7 @@ export default function TeacherQuestions() {
                                             { value: 'novnc', label: 'novnc' }
                                           ].map(opt => (
                                             <label key={opt.value} className="flex items-center gap-2 select-none cursor-pointer">
-                                              <input
+                                              <QuestionInput
                                                 type="radio"
                                                 name="shixunVmVncTypeRadio"
                                                 value={opt.value}
@@ -3772,7 +3411,7 @@ export default function TeacherQuestions() {
                         内容关联文件
                       </label>
                       <div className="w-full space-y-2.5">
-                        <input
+                        <QuestionInput
                           type="file"
                           id="shixun-offline-file-upload"
                           className="hidden"
@@ -3785,7 +3424,7 @@ export default function TeacherQuestions() {
                         />
                         <label
                           htmlFor="shixun-offline-file-upload"
-                          className="flex flex-col items-center justify-center border border-dashed border-neutral-300 hover:border-[#fa541c]/50 bg-neutral-50/10 hover:bg-neutral-50/30 rounded-[8px] p-6 cursor-pointer transition-all gap-2 text-center"
+                          className="flex flex-col items-center justify-center border border-dashed border-neutral-300 hover:border-[#fa541c]/50 bg-neutral-50/10 hover:bg-neutral-50/30 rounded-[4px] p-6 cursor-pointer transition-all gap-2 text-center"
                         >
                           <Upload className="w-5 h-5 text-[#fa541c]" strokeWidth={1.5} />
                           <span className="text-xs text-[#262626] font-bold">点击选择或拖拽文件上传</span>
@@ -3798,13 +3437,13 @@ export default function TeacherQuestions() {
                               <span>✓ 已关联:</span>
                               <span className="font-mono">{shixunOfflineFile}</span>
                             </span>
-                            <button
+                            <QuestionButton
                               type="button"
                               onClick={() => setShixunOfflineFile('')}
                               className="text-neutral-400 hover:text-red-500 ml-2 cursor-pointer bg-transparent border-0 font-bold"
                             >
                               清除
-                            </button>
+                            </QuestionButton>
                           </div>
                         )}
                       </div>
@@ -3818,16 +3457,16 @@ export default function TeacherQuestions() {
                     </label>
                     <div className="w-full space-y-3">
                       <div className="relative">
-                        <button
+                        <QuestionButton
                           type="button"
                           onClick={() => setIsDatasetDropdownOpen(!isDatasetDropdownOpen)}
-                          className="h-8 px-4 border border-[#fa541c] text-[#fa541c] rounded hover:bg-[#fff2e8] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer bg-white"
+                          className="h-8 px-4 border border-[#fa541c] text-[#fa541c] rounded-[4px] hover:bg-[#fff2e8] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer bg-white"
                         >
                           <Plus className="w-3.5 h-3.5" /> 添加数据集
-                        </button>
+                        </QuestionButton>
 
                         {isDatasetDropdownOpen && (
-                          <div className="absolute z-10 w-[320px] mt-1 bg-white border border-neutral-200 rounded-lg shadow-lg py-1 max-h-48 overflow-y-auto custom-scrollbar animate-fade-in left-1">
+                          <div className="absolute z-10 w-[320px] mt-1 bg-white border border-neutral-200 rounded-[4px] shadow-lg py-1 max-h-48 overflow-y-auto custom-scrollbar animate-fade-in left-1">
                             {AVAILABLE_DATASETS.map((ds) => {
                               const isSelected = shixunDatasets.includes(ds.name);
                               return (
@@ -3836,7 +3475,7 @@ export default function TeacherQuestions() {
                                   className="flex items-center justify-between px-3.5 py-2 hover:bg-neutral-50 cursor-pointer text-xs text-neutral-700 select-none"
                                 >
                                   <div className="flex items-center gap-2.5">
-                                    <input
+                                    <QuestionInput
                                       type="checkbox"
                                       checked={isSelected}
                                       onChange={() => {
@@ -3847,7 +3486,7 @@ export default function TeacherQuestions() {
                                           retryDatasetSync(ds.name);
                                         }
                                       }}
-                                      className="w-4 h-4 text-[#fa541c] accent-[#fa541c] border-neutral-300 rounded focus:ring-[#fa541c] cursor-pointer"
+                                      className="w-4 h-4 text-[#fa541c] accent-[#fa541c] border-neutral-300 rounded-[4px] focus:ring-[#fa541c] cursor-pointer"
                                     />
                                     <span className="font-medium">{ds.name}</span>
                                   </div>
@@ -3867,7 +3506,7 @@ export default function TeacherQuestions() {
                             const dsInfo = AVAILABLE_DATASETS.find(d => d.name === datasetName) || { name: datasetName, size: '未知大小' };
                             const syncStatus = datasetSyncStatuses[datasetName] || '同步成功';
                             return (
-                              <div key={datasetName} className="flex flex-wrap items-center justify-between gap-3 p-3 bg-neutral-50/40 border border-neutral-200 rounded-[6px]">
+                              <div key={datasetName} className="flex flex-wrap items-center justify-between gap-3 p-3 bg-neutral-50/40 border border-neutral-200 rounded-[4px]">
                                 <div className="flex flex-wrap min-w-0 items-center gap-2 text-xs text-neutral-700">
                                   <Database className="w-4 h-4 shrink-0 text-[#fa541c]" />
                                   <span className="font-medium break-all">{dsInfo.name}</span>
@@ -3877,15 +3516,15 @@ export default function TeacherQuestions() {
                                 <span role="status" className={cn('inline-flex items-center gap-1 text-[11px]', syncStatus === '同步中' ? 'text-blue-500' : syncStatus === '同步成功' ? 'text-green-600' : 'text-red-500')}>
                                   {syncStatus === '同步中' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : syncStatus === '同步成功' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}{syncStatus}
                                 </span>
-                                <button type="button" aria-label={`重试同步${datasetName}`} onClick={() => retryDatasetSync(datasetName)} className="inline-flex items-center gap-1 text-[11px] text-[#fa541c] hover:text-[#e84a15] cursor-pointer"><RefreshCw className="w-3.5 h-3.5" />同步重试</button>
-                                <button
+                                <QuestionButton type="button" aria-label={`重试同步${datasetName}`} onClick={() => retryDatasetSync(datasetName)} className="inline-flex items-center gap-1 text-[11px] text-[#fa541c] hover:text-[#e84a15] cursor-pointer"><RefreshCw className="w-3.5 h-3.5" />同步重试</QuestionButton>
+                                <QuestionButton
                                   type="button"
                                   aria-label={`移除${datasetName}`}
                                   onClick={() => removeDataset(datasetName)}
                                   className="text-neutral-400 hover:text-red-500 transition-colors text-xs font-bold p-1 cursor-pointer"
                                 >
                                   ✕
-                                </button>
+                                </QuestionButton>
                                 </div>
                               </div>
                             );
@@ -3905,12 +3544,12 @@ export default function TeacherQuestions() {
                   <label className="text-[13px] font-bold text-[#262626] text-right">
                     正确答案 <span className="text-[#fa541c]">*</span>
                   </label>
-                  <div className="p-4 bg-neutral-50/50 border border-neutral-200/60 rounded w-full">
+                  <div className="p-4 bg-neutral-50/50 border border-neutral-200/60 rounded-[4px] w-full">
                     {newQuestionType === '单选题' && (
                       <div className="flex flex-wrap gap-6 items-center">
                         {options.map((opt) => (
                           <label key={opt.id} className="flex items-center gap-2.5 cursor-pointer group text-xs text-neutral-700">
-                            <input
+                            <QuestionInput
                               type="radio"
                               name="correctAnswerSingle"
                               value={opt.key}
@@ -3928,7 +3567,7 @@ export default function TeacherQuestions() {
                       <div className="flex flex-wrap gap-6 items-center">
                         {options.map((opt) => (
                           <label key={opt.id} className="flex items-center gap-2.5 cursor-pointer group text-xs text-neutral-700">
-                            <input
+                            <QuestionInput
                               type="checkbox"
                               checked={correctAnswerMultiple.includes(opt.key)}
                               onChange={() => {
@@ -3938,7 +3577,7 @@ export default function TeacherQuestions() {
                                   setCorrectAnswerMultiple([...correctAnswerMultiple, opt.key]);
                                 }
                               }}
-                              className="w-4 h-4 text-[#fa541c] accent-[#fa541c] border-neutral-300 rounded focus:ring-[#fa541c] cursor-pointer bg-white"
+                              className="w-4 h-4 text-[#fa541c] accent-[#fa541c] border-neutral-300 rounded-[4px] focus:ring-[#fa541c] cursor-pointer bg-white"
                             />
                             <span className="group-hover:text-[#fa541c] transition-colors font-medium">选项 {opt.key}</span>
                           </label>
@@ -3950,7 +3589,7 @@ export default function TeacherQuestions() {
                       <div className="flex gap-6 items-center">
                         {['正确', '错误'].map((val) => (
                           <label key={val} className="flex items-center gap-2.5 cursor-pointer group text-xs text-neutral-700">
-                            <input
+                            <QuestionInput
                               type="radio"
                               name="correctAnswerTrueFalse"
                               value={val}
@@ -3974,11 +3613,11 @@ export default function TeacherQuestions() {
                     检查脚本 <span className="text-[#fa541c]">*</span>
                   </label>
                   <div className="w-full">
-                    <div className="relative border border-neutral-200 rounded overflow-hidden bg-white shadow-sm focus-within:border-[#fa541c] focus-within:ring-1 focus-within:ring-[#fa541c] transition-all w-full">
+                    <div className="relative border border-neutral-200 rounded-[4px] overflow-hidden bg-white shadow-sm focus-within:border-[#fa541c] focus-within:ring-1 focus-within:ring-[#fa541c] transition-all w-full">
                       {/* Top Action Bar */}
                       <div className="flex items-center justify-between px-4 py-2 border-b border-neutral-200 bg-neutral-50">
                         <span className="text-xs font-semibold text-neutral-500 font-mono">SCRIPT EDITOR</span>
-                        <button
+                        <QuestionButton
                           type="button"
                           onClick={() => {
                             const input = document.createElement('input');
@@ -3999,7 +3638,7 @@ export default function TeacherQuestions() {
                           className="text-[#fa541c] hover:text-[#e84a15] text-[11px] font-bold transition-colors cursor-pointer bg-transparent border-0 flex items-center gap-1"
                         >
                           <Plus className="w-3 h-3" /> 加载文件
-                        </button>
+                        </QuestionButton>
                       </div>
 
                       {/* Code Input Area with Gutter */}
@@ -4014,7 +3653,7 @@ export default function TeacherQuestions() {
                           })()}
                         </div>
                         {/* Textarea */}
-                        <textarea
+                        <QuestionTextArea
                           value={correctAnswerText}
                           onChange={(e) => setCorrectAnswerText(e.target.value)}
                           placeholder="请输入配置内容"
@@ -4054,7 +3693,7 @@ export default function TeacherQuestions() {
                     { value: '停用', label: '停用', desc: '停用后暂不可用' }
                   ].map((item) => (
                     <label key={item.value} className="flex items-center gap-2.5 cursor-pointer group text-xs text-neutral-700">
-                      <input
+                      <QuestionInput
                         type="radio"
                         name="newQuestionStatus"
                         value={item.value}
@@ -4071,19 +3710,19 @@ export default function TeacherQuestions() {
 
             {/* Drawer Footer */}
             <div className="px-6 py-4 border-t border-neutral-100 flex justify-end gap-3 bg-neutral-50/50">
-              <Button 
+              <QuestionButton
                 onClick={handleCloseCreateModal}
                 variant="outline" 
                 className="border-neutral-200 text-neutral-600 font-bold h-9 px-5 text-xs hover:bg-neutral-100 transition-colors rounded-[4px] cursor-pointer"
               >
                 取消
-              </Button>
-              <Button 
+              </QuestionButton>
+              <QuestionButton
                 onClick={handleSaveQuestion}
                 className="bg-[#fa541c] hover:bg-[#e84a15] text-white font-bold h-9 px-6 text-xs transition-colors rounded-[4px] shadow-sm cursor-pointer"
               >
                 确定
-              </Button>
+              </QuestionButton>
             </div>
           </div>
         </div>

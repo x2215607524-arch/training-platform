@@ -1,0 +1,237 @@
+/* Cloud Design density adapted to the existing teacher theme.
+   Intentionally no color declarations: business colors and state classes remain authoritative. */
+.teacher-content-area .teacher-questions {
+  font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.teacher-questions .question-page-heading { align-items: baseline; flex-wrap: wrap; gap: 8px 16px; }
+.teacher-questions .question-page-heading h1 { font-size: 16px; line-height: 24px; font-weight: 600; }
+.teacher-questions .question-page-heading p { font-size: 12px; line-height: 20px; }
+.teacher-questions .question-toolbar { padding: 16px; gap: 12px; align-items: center; }
+.teacher-questions .question-toolbar > div { min-width: 0; }
+.teacher-questions .question-toolbar .w-72 { width: 280px; max-width: 100%; }
+.teacher-questions table { font-size: 12px; line-height: 20px; border-spacing: 0; }
+.teacher-questions table th { height: 44px; padding: 8px 16px; font-size: 12px; font-weight: 500; vertical-align: middle; }
+.teacher-questions table td { height: 44px; padding: 8px 16px; font-size: 12px; line-height: 20px; vertical-align: middle; }
+.teacher-questions table th:first-child,
+.teacher-questions table td:first-child { padding-left: 16px; }
+.teacher-questions table th:last-child,
+.teacher-questions table td:last-child { padding-right: 16px; }
+.teacher-content-area .teacher-questions :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select) {
+  height: 32px; min-height: 32px; font-size: 12px; line-height: 18px;
+  padding-top: 6px; padding-bottom: 6px; border-radius: 4px;
+}
+.teacher-content-area .teacher-questions textarea { font-size: 12px; line-height: 20px; padding: 8px 12px; border-radius: 4px; }
+.teacher-questions label { font-size: 12px; line-height: 20px; }
+.teacher-questions [data-slot=button],
+.teacher-questions .question-toolbar button { min-height: 32px; height: 32px; font-size: 12px; line-height: 18px; font-weight: 400; box-shadow: none; }
+.teacher-questions [data-slot=button] { border-radius: 4px; }
+.teacher-questions :is(h2,h3) { font-size: 14px; line-height: 22px; font-weight: 600; }
+.teacher-questions [contenteditable=true] { font-size: 12px; line-height: 20px; }
+.teacher-questions .fixed > .bg-white > :is(.border-b,.border-t) { padding: 16px 24px; }
+@media (max-width: 767px) {
+  .teacher-questions .question-toolbar { align-items: stretch; }
+  .teacher-questions .question-toolbar > div { flex-wrap: wrap; }
+  .teacher-questions .question-toolbar .w-72 { width: 100%; }
+}
+.teacher-questions .question-toolbar{justify-content:flex-start;border-bottom:0;padding-bottom:0}.question-advanced{position:relative;margin:16px;font-size:12px}.question-advanced-search{display:flex;align-items:center;border:1px solid #d8dae2;border-radius:4px;max-width:760px;background:white}.question-advanced-search>span{padding:0 12px;white-space:nowrap;border-right:1px solid #e2e8f0}.teacher-content-area .question-advanced-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;padding-left:12px}.question-advanced-search>svg{margin:0 12px;color:#94a3b8}.question-advanced-search>button{border-left:1px solid #e2e8f0;padding:8px 12px;display:flex;gap:6px;align-items:center;white-space:nowrap}.question-filter-panel{position:absolute;top:40px;right:0;width:min(760px,100%);background:white;border:1px solid #e2e8f0;border-radius:4px;box-shadow:0 8px 24px #0002;z-index:40}.question-filter-panel header,.question-filter-panel footer{display:flex;align-items:center;padding:16px;gap:12px}.question-filter-panel header{justify-content:space-between;border-bottom:1px solid #e2e8f0}.question-filter-panel footer{justify-content:flex-end;border-top:1px solid #e2e8f0}.question-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:20px}.question-filter-grid label{display:grid;gap:8px}.question-filter-grid select{width:100%;border:1px solid #d8dae2;padding:0 8px;background:white}.question-filter-panel footer button{padding:6px 16px;border:1px solid #d8dae2;border-radius:4px;cursor:pointer}.question-filter-panel footer .question-filter-confirm{background:var(--color-primary);border-color:var(--color-primary);color:white}.question-filter-applied{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.question-filter-applied button{display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:4px;color:var(--color-primary)}.teacher-questions .question-business-table th{height:44px;font-weight:500}.teacher-questions .question-business-table td{padding:8px 16px}.question-advanced button{cursor:pointer}@media(max-width:640px){.question-filter-grid{grid-template-columns:1fr 1fr}.question-advanced-search{flex-wrap:wrap}.question-advanced-search>button{margin-left:auto}}
+/* Original CloudTable layout and mechanics; retain the project's orange tokens. */
+.teacher-questions .cty-table,.teacher-questions .cty-popover{--cty-primary:#fa541c;--cty-line:rgba(250,84,28,.45)}
+.teacher-questions .cty-table table th,.teacher-questions .cty-table table td{padding:0;font-size:12px;border-radius:0}
+.teacher-questions .cty-table table th:first-child,.teacher-questions .cty-table table td:first-child{padding-left:0}
+.teacher-questions .cty-table table th:last-child,.teacher-questions .cty-table table td:last-child{padding-right:0}
+.teacher-questions .cty-table table td{height:auto}
+.teacher-questions .question-toolbar{flex-direction:row;flex-wrap:wrap;justify-content:space-between;padding:16px;gap:12px}
+.teacher-questions .question-toolbar>div:first-child{width:auto}
+.teacher-questions .question-toolbar>.question-advanced{margin:0 0 0 auto;flex:1;min-width:280px;max-width:620px}
+.teacher-questions .question-page-heading{flex:1}
+
+/* Match Cloud Design business-demo inset: toolbar, table and pagination align. */
+.teacher-questions .question-business-module { padding: 24px; }
+.teacher-questions .question-business-module .question-toolbar { padding: 0; margin-bottom: 16px; }
+.teacher-questions .question-business-module > .cty-table { margin: 0; min-width: 0; }
+.teacher-questions .question-business-module .cty-scroll { max-width: 100%; }
+/* Match upstream advanced-filter trigger, counter and compact condition chips. */
+.teacher-questions .question-advanced-search{border:0;gap:8px}
+.teacher-questions .question-advanced-search>span{border:1px solid #c0c6cc;border-right:0;height:34px;display:flex;align-items:center;border-radius:4px 0 0 4px}
+.teacher-content-area .teacher-questions .question-advanced-search input{height:34px;border:1px solid #c0c6cc;border-left:0;border-radius:0 4px 4px 0}
+.teacher-questions .question-advanced-search>button{position:relative;display:inline-flex;justify-content:center;align-items:center;flex-shrink:0;width:36px;height:34px;padding:0;border:1px solid #c0c6cc;border-radius:4px;background:white;color:#666}
+.teacher-questions .question-advanced-search>.question-filter-icon.is-active{color:#fa541c;background:#fff2e8;border-color:#ffbb96}
+.teacher-questions .question-filter-count{position:absolute;top:-7px;right:-7px;min-width:16px;height:16px;padding:0 3px;box-sizing:content-box;border:2px solid white;border-radius:10px;background:#fa541c;color:white;font-size:11px;line-height:16px;text-align:center}
+.teacher-questions .question-filter-panel{display:flex;flex-direction:column;border:1px solid #c0c6cc;border-radius:5px;padding:20px;box-shadow:0 6px 24px rgba(36,55,83,.12);overflow:hidden;font-size:12px;line-height:18px;background:white}
+.teacher-questions .question-filter-panel header{flex-shrink:0;padding:0 0 20px;border:0;font-size:17px;line-height:24px;font-weight:600}
+.teacher-questions .question-filter-grid{padding:0 0 16px;gap:10px 20px;overflow-y:auto;min-height:0;grid-template-columns:1fr 1fr}
+.teacher-questions .question-filter-panel footer{flex-shrink:0;margin-top:10px;padding:12px 0 0;gap:20px;background:white;border-top:1px solid #c0c6cc}
+.teacher-questions .question-filter-panel footer button{min-width:80px;height:34px;font-size:12px;font-weight:400}
+.teacher-questions .question-filter-applied{font-size:12px;line-height:18px;gap:8px}
+.teacher-questions .question-filter-applied button{font-size:12px;line-height:18px;font-weight:400;padding:3px 8px;border-radius:4px;background:#fff2e8;border-color:#ffbb96}
+@media(max-width:480px){.teacher-questions .question-filter-grid{grid-template-columns:1fr}.teacher-questions .question-filter-panel footer{gap:8px}}
+/* Joined search controls, with one shared outer boundary. */
+.teacher-questions .question-advanced-search{gap:0;flex-wrap:nowrap;border:1px solid #c0c6cc;border-radius:4px;min-height:34px;background:white}
+.teacher-questions .question-advanced-search>span{height:32px;border:0;border-right:1px solid #c0c6cc;border-radius:0;flex-shrink:0}
+.teacher-content-area .teacher-questions .question-advanced-search input{height:32px;min-height:32px;border:0;border-radius:0;padding:6px 12px}
+.teacher-questions .question-advanced-search>svg{margin:0;box-sizing:content-box;padding:8px 12px;height:16px;width:16px;border-left:1px solid #c0c6cc;flex-shrink:0}
+.teacher-questions .question-advanced-search>button{height:32px;border:0;border-left:1px solid #c0c6cc;border-radius:0;margin:0;align-self:stretch}
+.teacher-questions .question-advanced-search>button:last-child{border-radius:0 3px 3px 0}
+/* The portal is outside the layout's main element: size its controls explicitly. */
+.teacher-content-area.teacher-questions .question-filter-grid{grid-template-columns:1fr;gap:10px;padding-bottom:16px;flex:1 1 auto;min-height:0;overflow-y:auto}
+.teacher-content-area.teacher-questions .question-filter-grid>label{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:12px;min-height:34px;margin:0;font-size:12px;line-height:18px;flex-shrink:0}
+.teacher-content-area.teacher-questions .question-filter-grid select{display:block;width:100%;height:34px;min-height:34px;box-sizing:border-box;padding:0 12px;border:1px solid #c0c6cc;border-radius:4px;font-size:12px;line-height:32px;background:white;color:inherit}
+.teacher-content-area.teacher-questions .question-filter-panel>header{min-height:46px;padding:0 0 22px;font-size:17px;line-height:24px}
+.teacher-content-area.teacher-questions .question-filter-panel>footer{min-height:47px}
+@media(max-width:480px){.teacher-content-area.teacher-questions .question-filter-grid>label{grid-template-columns:64px minmax(0,1fr)}}
+/* Upstream advanced demo: a 420px search group, then two separate 36px icon buttons. */
+.teacher-questions .question-advanced-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;font-size:12px}
+.teacher-questions .question-search-group{display:flex;align-items:center;border:1px solid #c0c6cc;border-radius:4px;height:34px;width:420px;max-width:100%;flex:1;min-width:180px;background:white}
+.teacher-content-area .teacher-questions .question-search-group select{width:125px;flex-shrink:0;height:26px;min-height:26px;border:0;border-right:1px solid #c0c6cc;border-radius:0;padding:0 8px 0 12px;font:inherit;background:transparent}
+.teacher-content-area .teacher-questions .question-search-group input{flex:1;width:80px;min-width:0;height:30px;min-height:30px;border:0;border-radius:0;padding:0 12px;font:inherit;background:transparent}
+.teacher-questions .question-search-submit{display:flex;align-items:center;justify-content:center;padding:0 12px;border:0;background:transparent;color:#666;height:30px;cursor:pointer}
+.teacher-questions .question-advanced-tools>.question-filter-icon,.teacher-questions .question-advanced-tools>.question-refresh-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:36px;height:34px;border:1px solid #c0c6cc;border-radius:4px;background:white;color:#666;padding:0;cursor:pointer}
+.teacher-questions .question-advanced-tools>.question-filter-icon.is-active{color:#fa541c;background:#fff2e8;border-color:#ffbb96}
+.teacher-questions .question-themed-select{position:relative;min-width:0;font-size:12px;line-height:18px}
+.teacher-questions .question-themed-select>button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:34px;padding:0 12px;border:1px solid #c0c6cc;border-radius:4px;background:white;color:#333;font:inherit;cursor:pointer;text-align:left}
+.teacher-questions .question-themed-select>button:hover,.teacher-questions .question-themed-select>button[aria-expanded=true]{border-color:#fa541c}
+.teacher-questions .question-themed-select button:focus-visible{outline:2px solid #fa541c;outline-offset:1px}
+/* Select options live outside scrolling panels so no ancestor can clip them. */
+.teacher-questions .question-themed-select-menu{box-sizing:border-box;overflow:auto;border:1px solid #e2e8f0;border-radius:4px;background:white;padding:4px;box-shadow:0 6px 24px #2437531f;font:12px/18px 'PingFang SC','Microsoft YaHei',sans-serif;overscroll-behavior:contain}
+.teacher-questions .question-themed-select-menu [role=option]{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:32px;padding:6px 8px;background:white;font:inherit;text-align:left;border:0;cursor:pointer;color:#333}
+.teacher-questions .question-themed-select-menu [role=option]:hover,.teacher-questions .question-themed-select-menu [role=option][aria-selected=true]{background:#fff2e8;color:#fa541c}
+.teacher-questions .question-themed-select-menu [role=option]:focus-visible{outline:2px solid #fa541c;outline-offset:-2px;background:#fff2e8}
+.teacher-questions .question-search-group>.question-themed-select{width:125px;flex-shrink:0}
+.teacher-questions .question-search-group>.question-themed-select>button{height:26px;border:0;border-right:1px solid #c0c6cc;border-radius:0;background:transparent}
+.teacher-content-area.teacher-questions .question-filter-grid{overflow-y:auto;flex:1 1 auto;min-height:0}
+.teacher-content-area.teacher-questions .question-filter-panel{overflow:hidden}
+
+/* Use the library's header, divider, hover and fixed-column styles directly.
+   Keep only the product brand adaptation here. */
+.teacher-questions .cty-table {
+  --cty-primary: #fa541c;
+}
+
+/* Product-specific pagination tint; library demos retain their own theme. */
+.teacher-questions .cty-page-button:hover:not(:disabled) {
+  background: #fff2e8;
+}
+
+/* Only the question rows scroll; heading, toolbar and pagination stay in view. */
+.teacher-content-area:has(> .question-list-viewport) { overflow: hidden; }
+.teacher-questions.question-list-viewport {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.question-list-viewport > :first-child { flex-shrink: 0; }
+.question-list-viewport .question-business-module {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.question-list-viewport .question-toolbar { flex-shrink: 0; }
+.question-list-viewport .question-business-module > .cty-table {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.question-list-viewport .cty-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.question-list-viewport .cty-table table th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--cty-header);
+}
+.question-list-viewport .cty-table table th.cty-fixed-actions { z-index: 5; }
+.question-list-viewport .cty-summary { flex-shrink: 0; }
+
+.question-list-viewport .cty-scroll {
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+}
+/* Cloud Design controls inside the existing full-field question drawer. */
+.question-create-form .cloud19-input { width: 100%; font: inherit; }
+.question-create-form input[type=radio].cloud19-input,
+.question-create-form input[type=checkbox].cloud19-input { width: 16px; height: 16px; padding: 0; accent-color: #fa541c; }
+.question-create-form input[type=file].hidden { display: none; }
+.question-create-form .cloud19-button { font: inherit; }
+.question-library-dropdown .cloud19-popup-trigger { display: block; width: 100%; }
+.question-library-select-trigger { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 36px; text-align: left; }
+.question-library-select-trigger>span:first-child { display: flex; flex-wrap: wrap; gap: 6px; }
+.question-library-tag { display: inline-flex; align-items: center; gap: 6px; background: #f5f5f5; border: 1px solid #e5e5e5; border-radius: 4px; padding: 0 6px; }
+.question-library-options { width: 260px; max-height: 260px; overflow: auto; font-size: 12px; }
+.question-library-options .cloud19-button { display: flex; justify-content: space-between; width: 100%; border: 0; text-align: left; }
+.question-library-options .cloud19-button:hover,
+.question-library-options [aria-selected=true] { background: #fff2e8; color: #fa541c; }
+body:has(.question-create-form) .cloud19-popup { z-index: 250; }
+
+/* Match the component library's 4px corners throughout question creation. */
+.question-create-form input[type=checkbox] {
+  border-radius: 4px;
+}
+.question-create-form input[type=radio] {
+  border-radius: 50%;
+}
+/* Override teacher-wide 12px surface corners within the question form. */
+.teacher-content-area .question-create-form {
+  --teacher-surface-radius: 4px;
+}
+/* Keep question form corners independent of teacher surface styling. */
+.teacher-content-area .question-create-form :is(input:not([type=radio]):not([type=checkbox]), textarea, select, button, [class~="rounded"], [class*="rounded-"]),
+.teacher-content-area .question-create-form .question-library-select-trigger {
+  border-radius: 4px;
+}
+
+/* Segmented question types, using the library Tab and its selected state. */
+.question-create-form .question-type-tabs [role=tablist] {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #f5f6f8;
+  border: 1px solid #e6e8ed;
+  border-radius: 4px;
+}
+.question-create-form .question-type-tabs [role=tab] {
+  flex: 1;
+  min-width: 64px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #666;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 150ms, color 150ms;
+}
+.question-create-form .question-type-tabs [role=tab]:hover { color: #333333; background: #e9ebee; }
+.question-create-form .question-type-tabs [role=tab][aria-selected=true] {
+  color: #fa541c;
+  background: white;
+  border-color: #ffe0cc;
+  font-weight: 600;
+  box-shadow: 0 1px 3px #0000000d;
+}
+.question-type-tabs [role=tablist] { overflow-x: auto; }
+.question-type-tabs [role=tabpanel]:empty { display: none; }
+
+.question-subnet-mask { width: 76px; flex: 0 0 76px; }
+.question-subnet-mask .question-library-select-trigger { min-height: 32px; height: 32px; padding: 0 10px; }
+
+.question-create-form .question-create-close.cloud19-button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.question-create-form .question-create-close.cloud19-button:hover {
+  border: 0;
+  background: #f3f4f6;
+}

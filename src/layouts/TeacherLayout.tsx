@@ -36,9 +36,9 @@ export default function TeacherLayout() {
   ];
 
   return (
-    <div className={cn("flex flex-col bg-[#f5f6f8]", location.pathname === "/teacher" ? "h-dvh overflow-hidden" : "min-h-screen")}>
+    <div className={cn("flex flex-col bg-[#f5f6f8]", (location.pathname === "/teacher" || location.pathname === "/teacher/questions") ? "h-dvh overflow-hidden" : "min-h-screen")}>
       {/* Dark Header */}
-      <header className="h-14 bg-[#1f1f1f] text-white flex items-center justify-between px-4 flex-shrink-0 z-50">
+      <header className="sticky top-0 h-14 bg-[#1f1f1f] text-white flex items-center justify-between px-4 flex-shrink-0 z-50">
         <div className="flex items-center gap-6 h-full">
           <Link to="/" className="flex items-center gap-2 mr-4">
             <div className="w-6 h-6 bg-[#fa541c] rounded-[4px] flex items-center justify-center text-white font-bold text-xs">
@@ -154,7 +154,7 @@ export default function TeacherLayout() {
       {/* Main Content */}
       <div className="flex flex-1 min-h-0">
         <main className={cn(
-          "flex flex-col flex-1 min-w-0 bg-[#f5f6f8]",
+          "teacher-content-area flex flex-col flex-1 min-w-0 bg-[#f5f6f8]",
           location.pathname === "/teacher" ? "overflow-hidden !p-0" : "overflow-auto",
           (location.pathname.startsWith("/teacher/center") || 
            location.pathname.startsWith("/teacher/dataset") || 

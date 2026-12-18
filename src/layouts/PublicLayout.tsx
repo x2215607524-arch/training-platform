@@ -90,6 +90,7 @@ export default function PublicLayout() {
         <Link to="#" className="hover:text-neutral-title transition-colors">关于我们</Link>
         <span>|</span>
         <Link to="#" className="hover:text-neutral-title transition-colors">帮助中心</Link>
+        {import.meta.env.DEV && <><span>|</span><Link to="/dev" className="hover:text-neutral-title transition-colors">开发工具</Link></>}
         <span>|</span>
         <Link to="#" className="hover:text-neutral-title transition-colors">隐私政策</Link>
         <span>|</span>

@@ -256,3 +256,18 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
 /* The teacher home thumb is drawn over content, without a scrollbar gutter. */
 .teacher-home-scroll-viewport { scrollbar-width: none; }
 .teacher-home-scroll-viewport::-webkit-scrollbar { display: none; }
+
+/* Teacher business surfaces share the standard 12px radius.
+   Keep avatars, badges, buttons and unrounded layout shells unchanged. */
+.teacher-content-area { --teacher-surface-radius: 12px; }
+.teacher-content-area :is(div, section, article, form, fieldset, ul)[class~="rounded"],
+.teacher-content-area :is(div, section, article, form, fieldset, ul)[class*="rounded-"]:not([class~="rounded-full"]):not([class*="rounded-t-"]):not([class*="rounded-b-"]):not([class*="rounded-l-"]):not([class*="rounded-r-"]),
+.teacher-content-area [data-slot="table-container"] {
+  border-radius: var(--teacher-surface-radius);
+}
+
+/* Teacher form controls use compact 4px corners. */
+.teacher-content-area :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select),
+.teacher-content-area [data-slot="select-trigger"] {
+  border-radius: 4px;
+}

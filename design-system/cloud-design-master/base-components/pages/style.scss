@@ -1,0 +1,102 @@
+// {
+//   @import '../src/theme/console/index.scss';
+// }
+// html.theme-hybridcloud {
+//   @import '../src/theme/hybridcloud/index.scss';
+// }
+// html.theme-hybridcloud-dark {
+//   @import '../src/theme/hybridcloud-dark/index.scss';
+// }
+// html.theme-yunxiao {
+//   @import '../src/theme/yunxiao/index.scss';
+// }
+html {
+  color: var(--color-text1-4) !important;
+  background: var(--color-fill1-1);
+  &:not(.theme-xconsole) {
+    .vp-theme-shell-light .vp-theme-shell-header,
+    .vp-theme-shell-light .vp-theme-shell-aside.vp-theme-shell-navigation,
+    .vp-theme-shell-main .vp-theme-shell-content-inner {
+      background: var(--color-fill1-1);
+    }
+  }
+
+  .vp-theme-menu-item-text > a,
+  .vp-theme-shell-light .vp-theme-shell-header {
+    color: var(--color-text1-4);
+  }
+  .vp-theme-shell-main {
+    overflow: unset;
+    height: unset;
+  }
+  .vp-theme-shell-sub-main {
+    overflow: unset;
+    background: var(--color-fill1-2);
+    min-width: 0;
+  }
+  .vp-theme-nav.vp-theme-normal
+    .vp-theme-nav-item.vp-theme-menu-item.vp-theme-focused,
+  .vp-theme-nav.vp-theme-normal
+    .vp-theme-nav-item.vp-theme-menu-item.vp-theme-selected,
+  .vp-theme-nav.vp-theme-normal .vp-theme-nav-item.vp-theme-menu-item:hover {
+    background: var(--color-fill1-2);
+    color: var(--color-text1-4);
+  }
+}
+
+// Keep navigation and page content in independent viewport-height scroll areas.
+html body .vp-theme-shell.vp-theme-shell-desktop {
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  .vp-theme-shell-main {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .vp-theme-aside-navigation {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .vp-theme-shell-navigation {
+    height: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  .vp-theme-shell-content {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}
+
+html body .vp-theme-shell-desktop .vp-theme-shell-navigation {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 110, 125, 0.16) transparent;
+  &::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+    background: transparent;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+    background: rgba(100, 110, 125, 0.16);
+  }
+  &:hover {
+    scrollbar-color: rgba(100, 110, 125, 0.28) transparent;
+  }
+  &:hover::-webkit-scrollbar-thumb {
+    background: rgba(100, 110, 125, 0.28);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 110, 125, 0.4);
+  }
+  &::-webkit-scrollbar-button {
+    display: none;
+  }
+}

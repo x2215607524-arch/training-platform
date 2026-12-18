@@ -1,0 +1,1 @@
+import{R as e,a as t}from"./index.b76b8796.js";const o=l=>e.createElement(t,{to:"/"});var r=Object.freeze(Object.defineProperty({__proto__:null,default:o},Symbol.toStringTag,{value:"Module"}));const a={};a.main=r;export{a as default};

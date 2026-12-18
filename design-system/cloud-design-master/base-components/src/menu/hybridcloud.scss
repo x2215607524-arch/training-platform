@@ -1,0 +1,13 @@
+// 混合云主题滚动条覆盖
+.next-menu.next-menu {
+  @include hybridcloud-scrollbar;
+}
+.next-menu-item.next-menu-item[aria-haspopup="true"][aria-expanded] {
+  padding-right: 16px;
+  .next-menu-item-inner {
+    width: 100%;
+  }
+  .next-menu-icon-arrow.next-icon {
+    right: 0;
+  }
+}

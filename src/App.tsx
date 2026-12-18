@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import PublicLayout from "./layouts/PublicLayout";
 import DashboardLayout from "./layouts/DashboardLayout";
@@ -90,10 +91,13 @@ import TeacherLogs from "./pages/teacher/TeacherLogs";
 import TeacherExamRules from "./pages/teacher/TeacherExamRules";
 import TeacherGrading from "./pages/teacher/TeacherGrading";
 
+const DevRoutes = import.meta.env.DEV ? lazy(() => import('./dev/DevRoutes')) : null;
+
 export default function App() {
   return (
     <HashRouter>
       <Routes>
+        {import.meta.env.DEV && DevRoutes && <Route path="/dev/*" element={<Suspense fallback={<p role="status">正在加载开发工具…</p>}><DevRoutes /></Suspense>} />}
         {/* Public Website */}
         <Route path="/" element={<PublicLayout />}>
           <Route index element={<Home />} />
