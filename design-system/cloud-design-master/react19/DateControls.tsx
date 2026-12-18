@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-// Reuse the supplied library's Moment runtime, without loading its React16 dependencies.
-import moment from '../.preview/node_modules/moment'
+// Resolve Moment from the host project's declared dependencies.
+import moment from 'moment'
 import { Props, useValue } from './shared'
 const nativeFormat=(type:string)=>({time:'HH:mm:ss',month:'YYYY-MM',number:'YYYY','datetime-local':'YYYY-MM-DDTHH:mm:ss'}[type]||'YYYY-MM-DD')
 function parse(value:any,format:string){if(value==null||value==='')return null;const next=moment.isMoment(value)?value.clone():value instanceof Date?moment(value):moment(value,format.endsWith(':ss')?[format,format.slice(0,-3)]:format,true);return next.isValid()?next:null}
